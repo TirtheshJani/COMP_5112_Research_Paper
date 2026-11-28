@@ -98,3 +98,11 @@ def test_full_queue_drops_frames_before_other_events():
     got = [next(sub) for _ in range(5)]
     assert got[0] == ANNOUNCE
     assert [g["t"] for g in got[1:]] == [6.0, 7.0, 8.0, 9.0]
+
+
+def test_mode_is_replayed_first_to_a_late_subscriber():
+    bus = EventBus()
+    bus.publish({"type": "board", "placed": [[0, 0]]})
+    bus.publish({"type": "mode", "source": "robot"})
+    sub = bus.subscribe()
+    assert next(sub)["type"] == "mode" and next(sub)["type"] == "board"
