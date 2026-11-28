@@ -19,19 +19,21 @@ frame source --> vision.read_grid --> decode.decode_grid --> stable filter --> v
 
 All computation runs on the laptop. The robot supplies camera frames and microphone audio over WebRTC and plays speech and head movements.
 
-## Status on 23 Nov
+## Status on 28 Nov
 
 | ID | Workstream | Status |
 |----|------------|--------|
-| S0 | Foundation: repo, types, fakes, pattern files, CI | **Done** (built in chat on 23 Nov; 40 tests pass, ruff clean). Rerun on your PC to confirm |
-| S1 | Decoders, frameless vision, renderer, pose, reader | **Done** for the reading-mat setup. Open: reading without a mat (P1) |
-| S2 | Simulated experiments for the paper | To do (spec updated) |
-| S3 | Robot I/O | **Started**: probes p1 to p4 written; p1 and p4 run against the SDK 1.15.0 simulator daemon; p2 and p3 need the robot |
-| S4 | Voice | To do (spec updated) |
-| S5 | Printing | **Done**: `print/reachy_debruijn_jigsaw.pdf` verified; builder in `jigsaw/printing.py`. Human: print, check, cut |
-| S6 | App loop and physical test | To do (spec updated: 35 pieces, mat) |
-| S7 | Viewer | To do (spec updated: 7 x 5 board) |
-| S8 | Verification and rehearsal | To do |
+| S0 | Foundation: repo, types, fakes, pattern files, CI | **Done**, merged |
+| S1 | Decoders, frameless vision, renderer, pose, reader | **Done**, merged (reading-mat setup) |
+| S2 | Simulated experiments for the paper | **Done**, merged; results in `results/sim_summary.md`, reproduced (VERIFICATION_REPORT.md Q2, Q3) |
+| S3 | Robot I/O | **Done**, merged; the robot `UNVERIFIED` marks wait for the physical session |
+| S4 | Voice | **Done**, merged |
+| S5 | Printing | **Done**: `print/reachy_debruijn_jigsaw.pdf` verified |
+| S6 | App loop and physical test | **Done**, merged; physical session pending (`FRIDAY_RUNBOOK.md`) |
+| S7 | Viewer | **Done**, merged |
+| S8 | Verification and rehearsal | **Done** for everything without the robot (`VERIFICATION_REPORT.md`); physical results pending |
+
+406 tests pass on the laptop with every extra (28 Nov). Presentation polish and the finish to 1 Dec: `polish/README.md` and `polish/plans/2026-11-28-master-finish.md`.
 
 ## Order of execution from here
 

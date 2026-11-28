@@ -11,20 +11,20 @@ This folder is the whole project so far: the print file, the paper outline, the 
 | `paper/` | The outline assignment: `12outline.tex`, `12outline.pdf`, the Overleaf upload zip, and the BibTeX correction notes |
 | `docs/jigsaw/` | Specs and plans v2: `README.md` (status, order, which model for which spec), `CLAUDE.md`, `CONTRACTS.md`, `S0` to `S8`, risks, handoff notes |
 | `jigsaw/` | The Python package: decoder, camera reader, renderer, pose, print builder |
-| `tests/` | 40 tests (decoder, reader, print, types, patterns) |
+| `tests/` | 406 tests (decoder, reader, print, experiments, robot, voice, app, viewer) |
 | `scripts/probes/` | Four robot probes: daemon status, camera, live reading of pieces, a small nod |
 | `data/patterns/` | The strong-form torus the grid is cut from, the control tori, checksums |
 
 ## Status
 
-S0 (foundation), S1 (decoder and camera reader for the reading-mat setup) and S5 (printing) are built and tested; S3 has its probes. The decoder and reader made no wrong read in any test, including every piece at every turn, every single misread cell, and 875 misregistered prints. Details are in `docs/jigsaw/handoff/`.
+S0 to S8 are built, reviewed and merged: decoder and camera reader, simulated experiments, robot I/O, voice, printing, app loop, viewer and verification (406 tests pass on the laptop with every extra, 28 Nov). The simulated results are reproduced and checked in `docs/jigsaw/VERIFICATION_REPORT.md`; the decisions behind them are in `docs/jigsaw/handoff/DECISIONS.md`. The physical session with the robot is still ahead (`docs/jigsaw/FRIDAY_RUNBOOK.md`). The presentation polish and the finish to 1 Dec are planned in `docs/jigsaw/polish/README.md` and `docs/jigsaw/polish/plans/2026-11-28-master-finish.md`.
 
 ## What to do next, in order
 
-1. Copy this folder into the repo, then in a terminal there: `uv venv --python 3.12`, `uv sync --extra dev --extra print`, `uv run pytest`. Expect 40 passed.
-2. Print pages 1 and 2 double-sided (flip on long edge, Actual size, matte card stock). Check the crosses against a light, measure the ruler, cut. Cut a green card (any strong colour) about 15 x 15 cm as the reading mat.
-3. With the robot on and the conversation app stopped: `uv sync --extra robot`, then run `scripts/probes/p1_status.py`, `p2_camera.py`, `p3_live_read.py` and `p4_nod.py --move` (commands in `docs/jigsaw/handoff/HANDOFF_S3_probes.md`). p3 is the first real test: hold pieces over the green card and it prints the piece it sees.
-4. Start the remaining workstreams with the prompts in `docs/jigsaw/PROMPTS.md`: S3, S4 and S7 in parallel (S2 can join them), then S6, then S8.
+1. In a terminal in the repo: `uv sync --inexact --extra dev --extra print --extra voice --extra viewer --extra experiment --extra robot`, then `uv run pytest`. Expect 406 passed (403 passed, 3 skipped without the Piper voice file).
+2. Robot session: master plan Phase 2 (step R0, the reader benchmark on the robot, then `FRIDAY_RUNBOOK.md` steps 1 to 7) with the 35 cut cardstock pieces and the green card.
+3. Build lane: master plan Phases 1 and 3 (session, simulation, viewer, launcher, Reachy Mini app) in worktrees under `.worktrees/`.
+4. After the robot session: Phase 4 (the app on the robot, rehearsal, tag), Phase 5 (paper), Phase 6 (slides).
 
 ## Which model for which spec
 
