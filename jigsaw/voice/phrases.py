@@ -15,6 +15,10 @@ TURN_SENTENCE: dict[int, str] = {
     3: "Turn it a quarter turn to the right.",
 }
 
+# The rotation each sentence asks for, in degrees, counter-clockwise positive, seen from the picture side.
+# Swap entries 1 and 3 here whenever TURN_SENTENCE entries 1 and 3 are swapped (FRIDAY_RUNBOOK step 5).
+TURN_ROTATE_DEG: dict[int, int] = {0: 0, 1: 90, 2: 180, 3: -90}
+
 REJECT_DEFAULT = "I cannot read that one. Show me again."
 REJECT_SENTENCE: dict[str, str] = {
     "no_grid": "Show me the grid side, over the green card.",

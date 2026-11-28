@@ -42,3 +42,14 @@ def test_phrase_reject(reason, text):
 def test_no_em_dash():
     for t in range(4):
         assert not {chr(0x2014), chr(0x2013)} & set(phrase_read(Read(0, 0, t)))
+
+
+def test_rotation_table_matches_the_sentences():
+    from jigsaw.voice.phrases import TURN_ROTATE_DEG, TURN_SENTENCE
+    assert set(TURN_ROTATE_DEG) == set(TURN_SENTENCE) == {0, 1, 2, 3}
+    for turn, deg in TURN_ROTATE_DEG.items():
+        s = TURN_SENTENCE[turn]
+        assert ("to the left" in s) == (deg == 90)
+        assert ("to the right" in s) == (deg == -90)
+        assert ("upside down" in s) == (deg == 180)
+        assert ("right way up" in s) == (deg == 0)
