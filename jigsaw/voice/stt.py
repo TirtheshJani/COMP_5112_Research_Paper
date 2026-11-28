@@ -37,7 +37,8 @@ def whisper_transcriber(model_size: str = "tiny.en") -> Transcriber:
     model = WhisperModel(model_size, device="cpu", compute_type="int8")
 
     def run(pcm: np.ndarray) -> str:
-        # UNVERIFIED: faster_whisper/transcribe.py:747 (WhisperModel.transcribe takes audio ndarray, language, initial_prompt, beam_size, temperature), not run here
+        # UNVERIFIED: faster_whisper/transcribe.py:747 (WhisperModel.transcribe takes audio ndarray,
+        # language, initial_prompt, beam_size, temperature), not run here
         segments, _ = model.transcribe(pcm, language="en", initial_prompt=PROMPT, beam_size=1, temperature=0.0)
         return " ".join(s.text for s in segments).strip()
 
