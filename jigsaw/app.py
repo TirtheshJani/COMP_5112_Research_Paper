@@ -20,7 +20,7 @@ from jigsaw.reader import PieceReader
 from jigsaw.stable import Stable
 from jigsaw.types import AudioOut, Decision, Frame, FrameSource, Gestures, GridRead, Read, Reject
 from jigsaw.voice import tts
-from jigsaw.voice.phrases import phrase_read, phrase_reject
+from jigsaw.voice.phrases import TURN_ROTATE_DEG, phrase_read, phrase_reject
 
 log = logging.getLogger(__name__)
 
@@ -36,10 +36,11 @@ def grid_corners(grid: GridRead) -> list[list[float]]:
 
 
 def frame_event(frame: Frame, d: Decision, grid: GridRead | None) -> dict:
-    """CONTRACTS section 5 frame event."""
-    corners = rvec = tvec = None
+    """CONTRACTS section 5 frame event, plus "cells": [rows, cols] of the read grid or None (CONTRACT_CHANGE_P)."""
+    corners = rvec = tvec = cells = None
     if grid is not None:
         corners = grid_corners(grid)
+        cells = [int(n) for n in grid.cells.shape]
         pose = piece_pose(grid.H, frame.K, frame.D, grid.cells.shape)
         if pose is not None:
             rvec, tvec = ([round(float(v), 4) for v in a] for a in pose)
@@ -47,7 +48,8 @@ def frame_event(frame: Frame, d: Decision, grid: GridRead | None) -> dict:
         decision = {"kind": "read", "row": int(d.row), "col": int(d.col), "turn": int(d.turn)}
     else:
         decision = {"kind": "reject", "reason": d.reason}
-    return {"type": "frame", "t": float(frame.t), "grid": corners, "rvec": rvec, "tvec": tvec, "decision": decision}
+    return {"type": "frame", "t": float(frame.t), "grid": corners, "rvec": rvec, "tvec": tvec, "decision": decision,
+            "cells": cells}
 
 
 def run(source: FrameSource, gestures: Gestures, audio_out: AudioOut, bus=None, listener=None,
@@ -56,7 +58,8 @@ def run(source: FrameSource, gestures: Gestures, audio_out: AudioOut, bus=None, 
     """Run until the source ends, `stop` is heard or max_frames frames have been taken from the source.
 
     bus: anything with publish(event) and set_frame(jpeg), such as viewer.events.EventBus, or None.
-    listener: anything with poll() -> "ask" | "again" | "next" | "stop" | None, such as voice.stt.CommandListener.
+    listener: anything with poll() -> "ask" | "again" | "next" | "stop" | "reset" | None, such as
+    voice.stt.CommandListener. "reset" (never spoken; from the viewer) clears the board and Stable.
     clock and synthesize are for tests. Returns counts: frames taken, frames dropped, announced Reads, give-ups.
     """
     say = synthesize or tts.synthesize
@@ -85,7 +88,8 @@ def run(source: FrameSource, gestures: Gestures, audio_out: AudioOut, bus=None, 
         text = phrase_read(read)
         if [read.row, read.col] not in placed:
             placed.append([int(read.row), int(read.col)])
-        publish({"type": "announce", "row": int(read.row), "col": int(read.col), "turn": int(read.turn), "text": text})
+        publish({"type": "announce", "row": int(read.row), "col": int(read.col), "turn": int(read.turn), "text": text,
+                 "rotate_deg": TURN_ROTATE_DEG[read.turn]})
         publish({"type": "board", "placed": [list(p) for p in placed]})
         log.info("announce: %s", text)
         out["announced"].append(read)
@@ -107,6 +111,13 @@ def run(source: FrameSource, gestures: Gestures, audio_out: AudioOut, bus=None, 
             log.info("command: %s", command)
         if command == "stop":
             break
+        if command == "reset":
+            placed.clear()
+            stable = Stable()
+            last_text = None
+            reason = ""
+            publish({"type": "board", "placed": []})
+            continue
         if command == "next":
             stable = Stable()
         elif command == "again" and last_text is not None:
