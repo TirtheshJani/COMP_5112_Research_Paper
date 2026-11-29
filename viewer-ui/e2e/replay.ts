@@ -5,6 +5,8 @@ import { fileURLToPath } from "node:url";
 
 export const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
 export const SAMPLE = join(ROOT, "tests", "data", "events_sample.jsonl");
+// The polish sample: mode, audio, grid shape (cells), rotate_deg and a head nod (P2).
+export const POLISH = join(ROOT, "tests", "data", "events_polish.jsonl");
 export const sampleEvents = () =>
   readFileSync(SAMPLE, "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l));
 
@@ -15,11 +17,11 @@ const python = () => {
 
 export type Replay = { url: string; stop: () => Promise<void> };
 
-// Start the replay server on `port` and wait until it answers.
-export async function startReplay(port: number, rate = 5): Promise<Replay> {
+// Start the replay server on `port`, replaying `sample`, and wait until it answers.
+export async function startReplay(port: number, rate = 5, sample = SAMPLE): Promise<Replay> {
   const proc: ChildProcess = spawn(
     python(),
-    [join(ROOT, "scripts", "replay_events.py"), SAMPLE, "--port", String(port), "--rate", String(rate)],
+    [join(ROOT, "scripts", "replay_events.py"), sample, "--port", String(port), "--rate", String(rate)],
     { cwd: ROOT, stdio: "ignore" },
   );
   const url = `http://127.0.0.1:${port}`;

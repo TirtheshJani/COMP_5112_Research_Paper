@@ -1,0 +1,54 @@
+{"type": "mode", "source": "sim"}
+{"type": "board", "placed": []}
+{"type": "frame", "t": 0.2, "grid": null, "rvec": null, "tvec": null, "decision": {"kind": "reject", "reason": "no_grid"}, "cells": null}
+{"type": "frame", "t": 0.3, "grid": null, "rvec": null, "tvec": null, "decision": {"kind": "reject", "reason": "no_grid"}, "cells": null}
+{"type": "frame", "t": 0.4, "grid": null, "rvec": null, "tvec": null, "decision": {"kind": "reject", "reason": "no_grid"}, "cells": null}
+{"type": "frame", "t": 0.5, "grid": null, "rvec": null, "tvec": null, "decision": {"kind": "reject", "reason": "no_grid"}, "cells": null}
+{"type": "frame", "t": 0.6, "grid": null, "rvec": null, "tvec": null, "decision": {"kind": "reject", "reason": "no_grid"}, "cells": null}
+{"type": "frame", "t": 0.7, "grid": [[228.2, 449.4], [242.6, 206.5], [477.5, 219.2], [466.9, 459.1]], "rvec": [0.0, 0.0, 1.5708], "tvec": [4.0, 14.0, 320.0], "decision": {"kind": "read", "row": 1, "col": 2, "turn": 1}, "cells": [13, 14]}
+{"type": "frame", "t": 0.8, "grid": [[204.6, 533.3], [181.7, 291.1], [421.2, 276.3], [442.6, 513.5]], "rvec": [0.0, 0.0, 1.5708], "tvec": [4.0, 13.0, 320.0], "decision": {"kind": "read", "row": 1, "col": 2, "turn": 1}, "cells": [13, 14]}
+{"type": "frame", "t": 0.9, "grid": [[239.8, 481.0], [261.1, 243.5], [498.9, 259.0], [479.8, 495.3]], "rvec": [0.0, 0.0, 1.5708], "tvec": [4.0, 12.0, 320.0], "decision": {"kind": "read", "row": 1, "col": 2, "turn": 1}, "cells": [13, 14]}
+{"type": "frame", "t": 1.0, "grid": [[245.5, 548.7], [249.0, 309.6], [490.6, 308.3], [487.5, 548.4]], "rvec": [0.0, 0.0, 1.5708], "tvec": [4.0, 11.0, 320.0], "decision": {"kind": "read", "row": 1, "col": 2, "turn": 1}, "cells": [13, 14]}
+{"type": "frame", "t": 1.1, "grid": [[228.2, 449.4], [242.6, 206.5], [477.5, 219.2], [466.9, 459.1]], "rvec": [0.0, 0.0, 1.5708], "tvec": [4.0, 14.0, 320.0], "decision": {"kind": "read", "row": 1, "col": 2, "turn": 1}, "cells": [13, 14]}
+{"type": "frame", "t": 1.2, "grid": [[204.6, 533.3], [181.7, 291.1], [421.2, 276.3], [442.6, 513.5]], "rvec": [0.0, 0.0, 1.5708], "tvec": [4.0, 13.0, 320.0], "decision": {"kind": "read", "row": 1, "col": 2, "turn": 1}, "cells": [13, 14]}
+{"type": "announce", "row": 1, "col": 2, "turn": 1, "text": "Row 2, column 3. Turn it a quarter turn to the left.", "rotate_deg": 90}
+{"type": "board", "placed": [[1, 2]]}
+{"type": "audio", "id": 1, "seconds": 2.9}
+{"type": "head", "pose": [1.0, 0, 0.0, 0, 0, 1, 0, 0, -0.0, 0, 1.0, 0, 0, 0, 0, 1]}
+{"type": "head", "pose": [0.996195, 0, 0.087156, 0, 0, 1, 0, 0, -0.087156, 0, 0.996195, 0, 0, 0, 0, 1]}
+{"type": "head", "pose": [0.984808, 0, 0.173648, 0, 0, 1, 0, 0, -0.173648, 0, 0.984808, 0, 0, 0, 0, 1]}
+{"type": "head", "pose": [0.996195, 0, 0.087156, 0, 0, 1, 0, 0, -0.087156, 0, 0.996195, 0, 0, 0, 0, 1]}
+{"type": "head", "pose": [1.0, 0, 0.0, 0, 0, 1, 0, 0, -0.0, 0, 1.0, 0, 0, 0, 0, 1]}
+{"type": "head", "pose": [0.99863, 0, -0.052336, 0, 0, 1, 0, 0, 0.052336, 0, 0.99863, 0, 0, 0, 0, 1]}
+{"type": "head", "pose": [0.994522, 0, -0.104528, 0, 0, 1, 0, 0, 0.104528, 0, 0.994522, 0, 0, 0, 0, 1]}
+{"type": "head", "pose": [0.99863, 0, -0.052336, 0, 0, 1, 0, 0, 0.052336, 0, 0.99863, 0, 0, 0, 0, 1]}
+{"type": "head", "pose": [1.0, 0, 0.0, 0, 0, 1, 0, 0, -0.0, 0, 1.0, 0, 0, 0, 0, 1]}
+{"type": "head", "pose": [1.0, 0, 0.0, 0, 0, 1, 0, 0, -0.0, 0, 1.0, 0, 0, 0, 0, 1]}
+{"type": "frame", "t": 2.6, "grid": null, "rvec": null, "tvec": null, "decision": {"kind": "reject", "reason": "no_grid"}, "cells": null}
+{"type": "frame", "t": 2.7, "grid": null, "rvec": null, "tvec": null, "decision": {"kind": "reject", "reason": "no_grid"}, "cells": null}
+{"type": "frame", "t": 2.8, "grid": null, "rvec": null, "tvec": null, "decision": {"kind": "reject", "reason": "no_grid"}, "cells": null}
+{"type": "frame", "t": 2.9, "grid": null, "rvec": null, "tvec": null, "decision": {"kind": "reject", "reason": "no_grid"}, "cells": null}
+{"type": "frame", "t": 3.0, "grid": null, "rvec": null, "tvec": null, "decision": {"kind": "reject", "reason": "no_grid"}, "cells": null}
+{"type": "frame", "t": 3.1, "grid": [[228.2, 449.4], [242.6, 206.5], [477.5, 219.2], [466.9, 459.1]], "rvec": null, "tvec": null, "decision": {"kind": "reject", "reason": "no_window"}, "cells": [13, 14]}
+{"type": "frame", "t": 3.2, "grid": [[204.6, 533.3], [181.7, 291.1], [421.2, 276.3], [442.6, 513.5]], "rvec": null, "tvec": null, "decision": {"kind": "reject", "reason": "no_window"}, "cells": [13, 14]}
+{"type": "frame", "t": 3.3, "grid": [[239.8, 481.0], [261.1, 243.5], [498.9, 259.0], [479.8, 495.3]], "rvec": null, "tvec": null, "decision": {"kind": "reject", "reason": "no_window"}, "cells": [13, 14]}
+{"type": "frame", "t": 3.4, "grid": [[245.5, 548.7], [249.0, 309.6], [490.6, 308.3], [487.5, 548.4]], "rvec": null, "tvec": null, "decision": {"kind": "reject", "reason": "no_window"}, "cells": [13, 14]}
+{"type": "frame", "t": 3.5, "grid": [[228.2, 449.4], [242.6, 206.5], [477.5, 219.2], [466.9, 459.1]], "rvec": null, "tvec": null, "decision": {"kind": "reject", "reason": "no_window"}, "cells": [13, 14]}
+{"type": "frame", "t": 3.6, "grid": [[204.6, 533.3], [181.7, 291.1], [421.2, 276.3], [442.6, 513.5]], "rvec": null, "tvec": null, "decision": {"kind": "reject", "reason": "no_window"}, "cells": [13, 14]}
+{"type": "frame", "t": 3.7, "grid": [[239.8, 481.0], [261.1, 243.5], [498.9, 259.0], [479.8, 495.3]], "rvec": null, "tvec": null, "decision": {"kind": "reject", "reason": "no_window"}, "cells": [13, 14]}
+{"type": "frame", "t": 3.8, "grid": [[245.5, 548.7], [249.0, 309.6], [490.6, 308.3], [487.5, 548.4]], "rvec": null, "tvec": null, "decision": {"kind": "reject", "reason": "no_window"}, "cells": [13, 14]}
+{"type": "frame", "t": 3.9, "grid": [[228.2, 449.4], [242.6, 206.5], [477.5, 219.2], [466.9, 459.1]], "rvec": null, "tvec": null, "decision": {"kind": "reject", "reason": "no_window"}, "cells": [13, 14]}
+{"type": "frame", "t": 4.0, "grid": [[204.6, 533.3], [181.7, 291.1], [421.2, 276.3], [442.6, 513.5]], "rvec": null, "tvec": null, "decision": {"kind": "reject", "reason": "no_window"}, "cells": [13, 14]}
+{"type": "frame", "t": 4.1, "grid": [[239.8, 481.0], [261.1, 243.5], [498.9, 259.0], [479.8, 495.3]], "rvec": null, "tvec": null, "decision": {"kind": "reject", "reason": "no_window"}, "cells": [13, 14]}
+{"type": "frame", "t": 4.2, "grid": [[245.5, 548.7], [249.0, 309.6], [490.6, 308.3], [487.5, 548.4]], "rvec": null, "tvec": null, "decision": {"kind": "reject", "reason": "no_window"}, "cells": [13, 14]}
+{"type": "frame", "t": 4.3, "grid": [[228.2, 449.4], [242.6, 206.5], [477.5, 219.2], [466.9, 459.1]], "rvec": null, "tvec": null, "decision": {"kind": "reject", "reason": "no_window"}, "cells": [13, 14]}
+{"type": "frame", "t": 4.4, "grid": [[204.6, 533.3], [181.7, 291.1], [421.2, 276.3], [442.6, 513.5]], "rvec": null, "tvec": null, "decision": {"kind": "reject", "reason": "no_window"}, "cells": [13, 14]}
+{"type": "frame", "t": 4.5, "grid": [[239.8, 481.0], [261.1, 243.5], [498.9, 259.0], [479.8, 495.3]], "rvec": null, "tvec": null, "decision": {"kind": "reject", "reason": "no_window"}, "cells": [13, 14]}
+{"type": "frame", "t": 4.6, "grid": [[245.5, 548.7], [249.0, 309.6], [490.6, 308.3], [487.5, 548.4]], "rvec": null, "tvec": null, "decision": {"kind": "reject", "reason": "no_window"}, "cells": [13, 14]}
+{"type": "give_up", "text": "Move your fingers to the edge of the piece."}
+{"type": "audio", "id": 2, "seconds": 2.4}
+{"type": "frame", "t": 4.9, "grid": null, "rvec": null, "tvec": null, "decision": {"kind": "reject", "reason": "no_grid"}, "cells": null}
+{"type": "frame", "t": 5.0, "grid": null, "rvec": null, "tvec": null, "decision": {"kind": "reject", "reason": "no_grid"}, "cells": null}
+{"type": "frame", "t": 5.1, "grid": null, "rvec": null, "tvec": null, "decision": {"kind": "reject", "reason": "no_grid"}, "cells": null}
+{"type": "frame", "t": 5.2, "grid": null, "rvec": null, "tvec": null, "decision": {"kind": "reject", "reason": "no_grid"}, "cells": null}
+{"type": "frame", "t": 5.3, "grid": null, "rvec": null, "tvec": null, "decision": {"kind": "reject", "reason": "no_grid"}, "cells": null}
