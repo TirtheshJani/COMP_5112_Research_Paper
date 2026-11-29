@@ -172,3 +172,53 @@ the piece." before the fourth. No wrong read was seen anywhere, so nothing went 
 ## Open questions
 
 - Should `run_session` in robot mode close the source only after the app loop has returned (see above)?
+
+## Review findings
+
+The reviewer reported four findings; two were confirmed and fixed, two were not confirmed and were left alone.
+
+| id | confirmed | summary | what happened |
+|----|-----------|---------|---------------|
+| F1 | yes | `test_stop_event_ends_the_session` set stop 1 s in, during the empty-mat beat, so no sentence was playing | Fixed in `4ec640d`. The test is now `test_stop_event_during_a_sentence_ends_the_session_after_that_sentence_and_its_nod`: an AudioOut wrapper sets stop as the first sentence starts, and the test checks that the sentence played to its end, the nod finished, exactly one Read was announced and the session ended. |
+| F2 | yes | the stop watcher closed the source from its own thread while the app could be in `play()` or a nod; in robot mode with an owned mini that cut the sentence and exited the mini under `goto_target` | Fixed in `f6ef1fe`. `run_session` hands `app.run` a wrapper whose `frames()` holds a lock while the app works on each frame; the watcher pushes `"stop"`, then closes the source only once it holds that lock (the app is waiting for a frame) or the app has returned. New test `test_stop_during_a_sentence_on_an_owned_robot_closes_it_only_after_the_sentence_and_the_nod`. This also answers the open question above. |
+| F3 | no | `test_looping_story_resets_the_board` calls `on_restart()` by hand, so it checks only the lambda wiring | Not changed (not confirmed by the review). |
+| F4 | no | `test_synthesizer_prefers_the_pack` was weakened to a median check because resample rings about 6 percent | Not changed (not confirmed by the review). |
+
+### How each fix was checked
+
+F1, the old timing with the new assertions (scratch script, stop at 1.0 s):
+
+```
+{'frames': 6, 'announced': 0, 'started': 0, 'finished': 0}
+AssertionError: no sentence was playing when stop was set
+```
+
+F1, the new test against a mutant `run_session` that ignores stop (watcher thread not started), then restored:
+
+```
+>       assert stop.is_set() and audio.started == audio.finished == 1 and len(nods) == 1
+E       assert (True and 20 == 1)
+1 failed, 8 deselected in 190.71s (0:03:10)
+```
+
+F2, the new test before the fix:
+
+```
+E           RuntimeError: goto_target on a closed ReachyMini
+1 failed, 9 deselected in 5.99s
+```
+
+After the fix, `uv run pytest tests/test_session.py`: `10 passed in 15.15s`; the two stop tests three times in a row:
+`2 passed, 8 deselected` each time.
+
+Full suite, `uv run pytest`: `465 passed, 2 skipped in 504.56s (0:08:24)`. `uv run ruff check .`: `All checks passed!`.
+The frozen-core `git diff --stat main -- ...` printed nothing.
+
+### Decisions taken without TJ
+
+- Spec S19 says `run_session` "pushes "stop" and closes the source". The fix keeps both, but closes the source only
+  between frames (or after the app returns) instead of at once. `run_session`'s signature in CONTRACTS.md is
+  unchanged; the docstring says why.
+- The F2 test stands in for the robot with `StubMini`/`StubMedia` and `session.connect` patched to return a
+  `ReachyRobot` with `owns_mini=True`; its `goto_target` raises once the mini is exited, as the finding describes. It
+  has not run against the real robot.
