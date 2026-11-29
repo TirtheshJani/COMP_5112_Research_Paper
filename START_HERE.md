@@ -1,5 +1,14 @@
 # COMP 5112 Reachy de Bruijn jigsaw: project folder (23 Nov 2026)
 
+## Run the demo
+
+1. Double-click `Start Jigsaw Demo.cmd` in the repo folder (or run `uv run jigsaw-demo`).
+2. It looks for the robot's daemon (`$JIGSAW_HOST`, else `reachy-mini.local`) and starts the robot demo if one answers, else the simulation; the first line it prints says which and why.
+3. `uv run jigsaw-demo --mode sim` forces the simulation; `--host <IP>` names the robot (10.0.0.100 on 28 Nov), because `reachy-mini.local` does not always resolve on this laptop.
+4. The page is at `http://127.0.0.1:8765` and opens by itself; click it once for sound. Ctrl+C stops.
+5. Reachy Mini Control lists the same demo as Reachy Jigsaw once it is installed: on the robot with `docs/jigsaw/polish/DEPLOY_ROBOT.md`, on a simulated daemon with "Try it in Reachy Mini Control" in `docs/jigsaw/handoff/HANDOFF_P3.md`.
+6. The robot steps that need hands are in `docs/jigsaw/polish/ROBOT_CHECKLIST.md`.
+
 This folder is the whole project so far: the print file, the paper outline, the specs and plans, and the first working code. It is laid out as the repository, so copy everything in it into `C:\Users\TJ\Documents\GitHub\COMP_5112_Research_Paper` (the repo currently holds only a licence and a few zips, so nothing is overwritten).
 
 ## What is in it

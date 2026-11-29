@@ -1,0 +1,31 @@
+reachy_mini.daemon.daemon - INFO - Daemon version: 1.15.0
+reachy_mini.daemon.daemon - INFO - Media disabled (--no-media). No camera, audio, or media server.
+uvicorn.error - INFO - Started server process [13616]
+uvicorn.error - INFO - Waiting for application startup.
+reachy_mini.daemon.app.main - INFO - Dataset updater started (interval: 24.0h)
+reachy_mini.daemon.daemon - INFO - Daemon start parameters: sim=False, mockup_sim=True, serialport=auto, scene=empty, wake_up_on_start=True, check_collision=False, kinematics_engine=AnalyticalKinematics, headless=False, hardware_config_filepath=C:\Users\TJ\Documents\GitHub\COMP_5112_Research_Paper\.worktrees\p3-launch-app\.venv\Lib\site-packages\reachy_mini\assets\config\hardware_config.yaml
+reachy_mini.daemon.daemon - INFO - Starting Reachy Mini daemon...
+reachy_mini.daemon.backend.abstract - INFO - Using AnalyticalKinematics kinematics engine
+reachy_mini.daemon.daemon - INFO - JSON-RPC app relay wired to the DataChannel
+reachy_mini.daemon.daemon - INFO - Waking up Reachy Mini...
+reachy_mini.daemon.daemon - INFO - Daemon started successfully.
+uvicorn.error - INFO - Application startup complete.
+uvicorn.error - INFO - Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+uvicorn.access - INFO - 127.0.0.1:60386 - "GET /api/daemon/status HTTP/1.1" 200
+reachy_mini.daemon.robot_app_lock - INFO - RobotAppLock: acquired by local app 'reachy_jigsaw'
+reachy_mini.apps.manager.runner - INFO - Starting app reachy_jigsaw
+uvicorn.access - INFO - 127.0.0.1:60389 - "POST /api/apps/start-app/reachy_jigsaw HTTP/1.1" 200
+reachy_mini.apps.manager.runner - INFO - App reachy_jigsaw is running
+uvicorn.error - INFO - 127.0.0.1:60393 - "WebSocket /ws/sdk" [accepted]
+uvicorn.error - INFO - connection open
+reachy_mini.utils.discovery - INFO - mDNS service registered: reachy_mini on port 8000
+reachy_mini.apps.manager.runner - WARNING - 127.0.0.1 - - [29/Nov/2026 00:29:01] "GET / HTTP/1.1" 200 -
+reachy_mini.apps.manager.runner - WARNING - 127.0.0.1 - - [29/Nov/2026 00:29:01] "GET /events HTTP/1.1" 200 -
+reachy_mini.apps.manager.runner - INFO - Stopping app reachy_jigsaw
+reachy_mini.apps.manager.runner - INFO - App stopped successfully
+reachy_mini.daemon.robot_app_lock - INFO - RobotAppLock: released by local app 'reachy_jigsaw'
+reachy_mini.daemon.backend.abstract - INFO - play_move cancelled, exiting playback loop
+reachy_mini.apps.manager.runner - INFO - Returning robot to zero position
+uvicorn.access - INFO - 127.0.0.1:60396 - "POST /api/apps/stop-current-app HTTP/1.1" 200
+uvicorn.access - INFO - 127.0.0.1:60397 - "GET /api/apps/current-app-status HTTP/1.1" 200
+uvicorn.access - INFO - 127.0.0.1:60398 - "GET /api/apps/current-app-status HTTP/1.1" 200

@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+
+[project]
+name = "reachy_jigsaw"
+version = "0.1.0"
+description = "Reachy Mini reads the back of a jigsaw piece and says where it goes"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "reachy-mini",
+    "jigsaw[viewer]",   # the COMP 5112 repo, installed editable first; PyPI has an unrelated "Jigsaw", so install this app with --no-deps
+]
+keywords = ["reachy-mini-app"]
+
+[project.entry-points."reachy_mini_apps"]
+reachy_jigsaw = "reachy_jigsaw.main:ReachyJigsaw"
+
+[tool.setuptools]
+package-dir = { "" = "." }
+include-package-data = true
+
+[tool.setuptools.packages.find]
+where = ["."]
+
+[tool.setuptools.package-data]
+reachy_jigsaw = ["**/*"] # Also include all non-.py files
