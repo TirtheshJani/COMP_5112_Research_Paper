@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { apply, headToScene, MM, poseToScene, rodrigues } from "./scene";
+import { apply, easeFactor, fade, FOV_H_DEG, headToScene, MM, pieceSizeMm, poseToScene, quatFromMat4, rodrigues } from "./scene";
 
 const close = (a: number[], b: number[]) => a.forEach((v, i) => expect(v).toBeCloseTo(b[i], 9));
 
@@ -65,5 +65,37 @@ describe("headToScene", () => {
 
   it("ignores the translation of the head pose", () => {
     close(apply(headToScene([1, 0, 0, 0.1, 0, 1, 0, 0.2, 0, 0, 1, 0.3, 0, 0, 0, 1]), [0, 0, 0]), [0, 0, 0]);
+  });
+});
+
+describe("3D panel maths (P2 V6 to V8)", () => {
+  it("field of view comes from the probe's fx", () => {
+    expect(FOV_H_DEG).toBeCloseTo((2 * Math.atan(640 / 667.27) * 180) / Math.PI, 1);
+  });
+
+  it("quaternion of a 10 degree pitch", () => {
+    const p = (10 * Math.PI) / 180;
+    const m = headToScene([Math.cos(p), 0, Math.sin(p), 0, 0, 1, 0, 0, -Math.sin(p), 0, Math.cos(p), 0, 0, 0, 0, 1]);
+    const [x, y, z, w] = quatFromMat4(m);
+    expect(Math.hypot(x, y, z, w)).toBeCloseTo(1, 6);
+    expect(2 * Math.acos(Math.abs(w))).toBeCloseTo(p, 4);
+  });
+
+  it("ease converges and holds", () => {
+    let v = 0;
+    for (let i = 0; i < 60; i++) v += (1 - v) * easeFactor(16.7, 80);
+    expect(v).toBeGreaterThan(0.999);
+    expect(easeFactor(0, 80)).toBe(0);
+  });
+
+  it("piece size follows the read grid", () => {
+    expect(pieceSizeMm([13, 14])).toEqual([14 * 3.6, 13 * 3.6]);
+    expect(pieceSizeMm(null)).toEqual([36, 36]);
+  });
+
+  it("fades over half a second after the pose is lost", () => {
+    expect(fade(null)).toBe(1);
+    expect(fade(250)).toBeCloseTo(0.5, 5);
+    expect(fade(600)).toBe(0);
   });
 });

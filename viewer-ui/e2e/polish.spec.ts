@@ -95,3 +95,22 @@ test("sound bar stays and nothing throws when play() rejects", async ({ page }) 
   await expect(page.getByTestId("board")).toBeVisible();
   expect(errors).toEqual([]);
 });
+
+test("V6: the head eases through the nod", async ({ page }) => {
+  await page.goto(replay.url);
+  const pitch = () => page.getByTestId("scene").getAttribute("data-head-pitch").then(Number);
+  await expect.poll(async () => Math.abs(await pitch()), { timeout: 15_000 }).toBeGreaterThan(4);
+  await expect.poll(async () => Math.abs(await pitch()), { timeout: 15_000 }).toBeLessThan(0.5);
+});
+
+test("V8, V10: the piece shows with a pose, fades without, at 30 frames per second or more", async ({ page }) => {
+  await page.goto(replay.url);
+  const scene = page.getByTestId("scene");
+  await expect(scene).toHaveAttribute("data-piece-visible", "true", { timeout: 15_000 });
+  await expect(scene).toHaveAttribute("data-piece-visible", "false", { timeout: 15_000 });
+  const renders = () => page.evaluate(() => (window as Window & { __sceneRenders?: number }).__sceneRenders ?? 0);
+  const n0 = await renders();
+  await page.waitForTimeout(2000);
+  const n1 = await renders();
+  expect((n1 - n0) / 2).toBeGreaterThanOrEqual(30);
+});
