@@ -90,11 +90,22 @@ test("?mute=1 hides the bar and fetches no audio", async ({ page }) => {
 test("sound bar stays and nothing throws when play() rejects", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(String(e)));
-  await page.route("**/audio/*.wav", (r) => r.fulfill({ status: 404 }));
+  let fetched = 0;
+  await page.route("**/audio/*.wav", (r) => {
+    fetched++;
+    return r.fulfill({ status: 404 });
+  });
   await page.goto(replay.url);
   await page.waitForTimeout(8000);
   await expect(page.getByTestId("sound-bar")).toBeVisible();
   await expect(page.getByTestId("board")).toBeVisible();
+  expect(errors).toEqual([]);
+  // play() is only called once sound is unlocked: the 404 then makes it reject
+  await page.getByTestId("sound-bar").click();
+  await expect.poll(() => fetched, { timeout: 15_000 }).toBeGreaterThan(0);
+  await page.waitForTimeout(500);
+  await expect(page.getByTestId("board")).toBeVisible();
+  expect(await page.evaluate(() => (window as Window & { __audioPlayed?: number[] }).__audioPlayed ?? [])).toEqual([]);
   expect(errors).toEqual([]);
 });
 
