@@ -109,7 +109,19 @@ Outcome:
 
 ## Review findings
 
-(filled in after the reviewer ran)
+One `reviewer` subagent (fresh eyes, read-only, given the spec, the plan and the diff, not my conclusions) ran `tests/test_launch.py` and `tests/test_reachy_app.py` and confirmed the frozen-core diff is empty, no em dashes, and no banned or motion calls in the diff.
+
+| ID | Severity | Finding | What happened |
+|---|---|---|---|
+| F1 | important, **confirmed** | `jigsaw/launch.py`: `free(host)` was outside any `try`, so `jigsaw-demo --mode robot --host <unreachable>` printed a traceback (`URLError ... getaddrinfo failed`) instead of exit 2 with a message. The tests stubbed `free`. | **Fixed** with `test_an_unreachable_daemon_while_freeing_the_slot_exits_2_or_falls_back`, watched failing first (`OSError: <urlopen error [Errno 11001] getaddrinfo failed>`, 1 failed, 17 passed), then 18 passed. The reviewer's repro now prints `cannot reach the daemon at no-such-host.invalid: ... (pass --host <IP> or set JIGSAW_HOST)` and exits 2; in auto it falls back to the simulation. |
+| F2 | minor, not confirmed | `jigsaw/session.py:107-114` (P1's file): if `open_session` fails after `serve()` started (for example in `HeadPublisher.start`), the viewer thread leaks, because no Session exists to close it. | Not changed (not confirmed, and outside P3's files). Worth a look in P1 follow-up. |
+| F3 | minor, not confirmed | `check_app_sim.py` does not post the stop while a sentence is playing, and checks the slot is free but not that port 8042 is released. | Not changed. The daemon log shows "App stopped successfully" in 0.4 s. On Windows the daemon uses `terminate()`, so the SIGINT-while-speaking path can only be seen on the robot (Linux). |
+| F4 | minor, not confirmed | `check_app_sim.py` cleanup: if `stop-current-app` failed, `daemon.terminate()` on Windows kills only the daemon, and the app subprocess could keep 8042. | Not changed. After the run no python or daemon process was left and nothing listened on 8000 or 8042 (checked with Get-CimInstance and Get-NetTCPConnection). |
+| F5 | minor, no defect | DEPLOY_ROBOT: core requirements numpy and opencv-python are already satisfied on the robot; quoting of the `comm` line is correct for Git Bash plus remote bash. | No change. |
+| F6 | note | UNVERIFIED marks: removals are backed by `results/probes/check_app_sim.txt`; the sim.py one supports a sign claim only. | No change; that is all it claims. |
+| F7 | minor | `test_the_app_calls_none_of_the_banned_sdk_methods` is a text check and cannot see an indirect call. | No change; the file has 26 lines. |
+
+Review Focus, from the reviewer: 1 pinned by `test_robot_failure_exits_2_or_falls_back` (and now the F1 test); 2 pinned by `test_taken_port_is_reported` with a really bound socket; 3 pinned by `test_keyboard_interrupt_is_a_clean_exit` (not covering Ctrl+C inside `wait()`, which `main` catches the same way); 4 by `check_app_sim.py`, slot free 0.4 s after stop, not specifically mid-sentence; 5 pinned by `test_probe_returns_none_fast_on_a_name_that_does_not_resolve` and the message test.
 
 ## Verify
 

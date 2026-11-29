@@ -80,7 +80,7 @@ PY=/venvs/apps_venv/bin/python
    ```
    Pass: `20 frames, 20 correct, ... 1.5` or more reads per second. Under 1.5: see decision D1 in `ROBOT_CHECKLIST.md`.
 
-9. **Start it.** In Reachy Mini Control, connected to the robot: Applications, Reachy Jigsaw, Start. The page opens at `http://<IP>:8042/` with the ROBOT badge. Without the GUI, the same thing over REST:
+9. **Start it.** In Reachy Mini Control, connected to the robot: Applications, Reachy Jigsaw, Start. The page opens at `http://<IP>:8042/` with the LIVE ROBOT badge. Without the GUI, the same thing over REST:
    ```bash
    curl -s -X POST http://$IP:8000/api/apps/start-app/reachy_jigsaw
    curl -s http://$IP:8000/api/apps/current-app-status          # the app's status

@@ -159,3 +159,16 @@ def test_viewer_stays_up_until_ctrl_c_unless_max_frames(monkeypatch):
 def test_replay_needs_frames():
     with pytest.raises(SystemExit):
         main(["--mode", "replay", "--no-browser"])
+
+
+def test_an_unreachable_daemon_while_freeing_the_slot_exits_2_or_falls_back(monkeypatch, capsys):
+    """Review finding F1: --mode robot skips the probe, so freeing the app slot is the first HTTP call."""
+    def unreachable(host, **k):
+        raise OSError("<urlopen error [Errno 11001] getaddrinfo failed>")
+
+    assert main(["--mode", "robot", "--host", "no-such-host.invalid", "--no-browser"], free=unreachable) == 2
+    out = capsys.readouterr().out
+    assert "getaddrinfo failed" in out and "--host" in out
+    robot = lambda host, **k: {"simulation_enabled": False}  # noqa: E731
+    assert main(["--max-frames", "1", "--no-browser", "--port", str(free_port())], probe=robot, free=unreachable) == 0
+    assert "falling back to the simulation" in capsys.readouterr().out

@@ -139,8 +139,16 @@ def main(argv: list[str] | None = None, *, probe=probe_robot, free=free_app_slot
     s = None
     try:
         mode = _choose(a, host, probe)
-        if mode == "robot" and not a.keep_app and not free(host):
-            print(f"the app running on {host} did not stop within 10 s; the robot may refuse the connection")
+        if mode == "robot" and not a.keep_app:
+            try:
+                if not free(host):
+                    print(f"the app running on {host} did not stop within 10 s; the robot may refuse the connection")
+            except (OSError, ValueError) as e:      # --mode robot skips the probe, so this is the first HTTP call
+                print(f"cannot reach the daemon at {host}: {e} (pass --host <IP> or set JIGSAW_HOST)")
+                if a.mode == "robot":
+                    return 2
+                print("falling back to the simulation")
+                mode = "sim"
         kw = dict(host=host, frames_dir=a.frames, seed=a.seed, loop=not a.once, viewer_port=a.port,
                   voice_in=a.voice_in and mode == "robot")
         try:
