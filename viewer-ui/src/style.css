@@ -29,6 +29,18 @@ body {
   gap: var(--gap);
   padding: var(--gap) 32px;
 }
+.app.with-bar { grid-template-rows: auto auto 1fr auto; }
+
+/* shown until the first click or key press turns the sound on */
+.sound-bar {
+  width: 100%;
+  font-weight: 700;
+  color: #000;
+  background: var(--lit);
+  border-color: var(--lit);
+  padding: 8px 20px;
+}
+.sound-bar:hover { border-color: var(--text); }
 
 /* status line across the top */
 .status {
@@ -106,12 +118,44 @@ main {
 .piece.lit { animation: pulse 0.5s ease-in-out 4 alternate; }
 .piece .label { fill: var(--text); font-size: 11px; text-anchor: middle; dominant-baseline: middle; }
 
+/* arrival (V11): the outer <g> puts the origin at the cell centre, so the turn is about it */
+.piece .arrive { transform-box: view-box; transform-origin: 0 0; }
+.piece .arrive.turn { animation: arrive-turn 0.8s ease-out; }
+.piece .arrive.fade { animation: arrive-fade 0.8s ease-out; }
+@keyframes arrive-turn { from { transform: rotate(calc(-1 * var(--from-deg, 0deg))); } to { transform: rotate(0deg); } }
+@keyframes arrive-fade { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .piece .arrive.turn, .piece .arrive.fade { animation: none; }
+}
+
 .board .axis { fill: var(--muted); font-size: 11px; text-anchor: middle; dominant-baseline: central; }
 @keyframes pulse { to { opacity: 0.75; } }
 
 .caption { margin: 0; color: var(--muted); text-align: center; }
 
-footer { display: flex; justify-content: space-between; align-items: center; color: var(--muted); }
+footer { display: flex; justify-content: space-between; align-items: center; gap: var(--gap); color: var(--muted); }
+footer .link { display: flex; align-items: center; gap: var(--gap); }
+.cmd-failed { color: var(--reject); font-weight: 700; }
+.mode-badge {
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  padding: 4px 18px;
+  border-radius: 8px;
+  color: #000;
+  background: var(--muted);
+}
+.mode-badge.sim { background: var(--reject); }
+.mode-badge.robot { background: var(--read); }
+.controls { display: flex; gap: 16px; }
+kbd {
+  font: inherit;
+  font-weight: 700;
+  margin-left: 8px;
+  padding: 0 10px;
+  border: 2px solid var(--line);
+  border-radius: 6px;
+  color: var(--muted);
+}
 .connection::before { content: ""; display: inline-block; width: 18px; height: 18px; border-radius: 50%; margin-right: 12px; }
 .connection.up::before { background: var(--read); }
 .connection.down { color: var(--reject); font-weight: 700; }

@@ -28,6 +28,37 @@ describe("reduce", () => {
   it("shows the give-up sentence", () => {
     expect(run([{ type: "give_up", text: "Show me again." }]).status).toEqual({ kind: "give_up", text: "Show me again." });
   });
+
+  it("stores the mode and keeps it across a board reset", () => {
+    const s = run([{ type: "mode", source: "sim" }, { type: "board", placed: [] }]);
+    expect(s.mode).toBe("sim");
+  });
+
+  it("records each audio clip with its arrival time", () => {
+    expect(run([{ type: "audio", id: 7, seconds: 2.9 }], 123).audio).toEqual({ id: 7, at: 123 });
+  });
+
+  it("records how an announced piece arrives, and forgets it when the board empties", () => {
+    let s = run([{ type: "announce", row: 1, col: 2, turn: 1, text: "x", rotate_deg: 90 }], 50);
+    expect(s.arrivals["1,2"]).toEqual({ rotateDeg: 90, at: 50 });
+    s = reduce(s, { type: "board", placed: [[1, 2], [0, 0]] }, 60);
+    expect(Object.keys(s.arrivals)).toEqual(["1,2"]); // the board event adds no arrival
+    s = reduce(s, { type: "board", placed: [] }, 70);
+    expect(s.arrivals).toEqual({});
+  });
+
+  it("an announce without rotate_deg fades in upright", () => {
+    expect(run([{ type: "announce", row: 0, col: 0, turn: 0, text: "x" }]).arrivals["0,0"].rotateDeg).toBe(0);
+  });
+
+  it("ignores unknown events and missing keys", () => {
+    const s = run([
+      { type: "surprise" } as never,
+      { type: "frame", t: 1, grid: null, rvec: null, tvec: null, decision: { kind: "reject", reason: "no_grid" } },
+    ]);
+    expect(s.frame?.cells ?? null).toBeNull();
+    expect(s.mode).toBeNull();
+  });
 });
 
 describe("describeDecision", () => {
