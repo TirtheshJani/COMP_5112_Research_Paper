@@ -1,9 +1,12 @@
 import { expect, type Page, test } from "@playwright/test";
-import { readFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { POLISH, type Replay, ROOT, startReplay } from "./replay";
 
 // Runs against tests/data/events_polish.jsonl at 10 events per second (one loop is about 5.4 s).
 const PORT = 8772;
+const round1 = (v: number) => Math.round(v * 10) / 10;
 const outlines = JSON.parse(readFileSync(`${ROOT}/viewer-ui/src/outlines.json`, "utf8"));
 
 // 0.1 s of silence, 16-bit mono PCM at 16 kHz, as GET /audio/<id>.wav serves it.
@@ -116,6 +119,34 @@ test("V6: the head eases through the nod", async ({ page }) => {
   // back-off (up to 1 s), which can step over it
   await expect.poll(async () => Math.abs(await pitch()), { timeout: 15_000, intervals: [50] }).toBeGreaterThan(4);
   await expect.poll(async () => Math.abs(await pitch()), { timeout: 15_000, intervals: [50] }).toBeLessThan(0.5);
+});
+
+test("head stays at the last pose when head events stop", async ({ page }) => {
+  // one head event pitched 10 degrees, then 8 s of frames with no head event, on its own replay
+  const p = (10 * Math.PI) / 180;
+  const [c, s] = [Math.cos(p), Math.sin(p)];
+  const frame = (t: number) => ({ type: "frame", t, grid: null, rvec: null, tvec: null, decision: { kind: "reject", reason: "no_grid" }, cells: null });
+  const events = [
+    { type: "mode", source: "sim" },
+    { type: "head", pose: [c, 0, s, 0, 0, 1, 0, 0, -s, 0, c, 0, 0, 0, 0, 1] },
+    ...Array.from({ length: 80 }, (_, i) => frame(round1(0.1 * (i + 1)))),
+  ];
+  const file = join(mkdtempSync(join(tmpdir(), "jigsaw-head-")), "events_head_hold.jsonl");
+  writeFileSync(file, events.map((e) => JSON.stringify(e)).join("\n") + "\n");
+  const own = await startReplay(PORT + 1, 10, file);
+  try {
+    await page.goto(own.url);
+    const pitch = () => page.getByTestId("scene").getAttribute("data-head-pitch").then(Number);
+    await expect.poll(pitch, { timeout: 15_000, intervals: [50] }).toBeGreaterThan(9.5);
+    const seen: number[] = [];
+    for (let i = 0; i < 40; i++) {
+      seen.push(await pitch());
+      await page.waitForTimeout(100);
+    }
+    expect(Math.min(...seen)).toBeGreaterThan(9.5);
+  } finally {
+    await own.stop();
+  }
 });
 
 test("V8, V10: the piece shows with a pose, fades without, at 30 frames per second or more", async ({ page }) => {
