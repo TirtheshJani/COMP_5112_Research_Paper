@@ -101,3 +101,42 @@ The `2 skipped` in e2e are the two screenshot tests. The `2 skipped` in pytest w
 ## Review
 
 The reviewer-subagent step, the merge and the push were left to the orchestrator, as instructed.
+
+## Review findings
+
+The reviewer reported four findings. Two were confirmed and fixed; two were not confirmed and were left alone. Each fix changed a test only: no source file under `viewer-ui/src`, no build output and no frozen file changed.
+
+| Id | Finding | Confirmed | What happened |
+|---|---|---|---|
+| F1 | The test titled "sound bar stays and nothing throws when play() rejects" never unlocks sound, so play() is never called and the rejection path is untested. | yes | Fixed in `75f03d1`. An assertion that the 404 audio route is fetched failed first (`Expected: > 0, Received: 0`). The test now checks the bar while locked, clicks it, waits for the clip fetch, then asserts no page error and an empty `__audioPlayed`. Mutation check: with the `.catch` removed from `useAudio.ts` the test fails with `NotSupportedError: Failed to load because no supported source was found.`; the mutation was reverted and the build rebuilt to the committed bytes. |
+| F2 | The test pinned to "head stays at last pose when events stop" only checks easeFactor numerically and cannot fail if the hold behaviour breaks. | yes | Fixed in `15c05de`. A new e2e test in `polish.spec.ts`, "head stays at the last pose when head events stop", replays (on its own port, 8773, from a temporary events file) one head event pitched 10 degrees, then 8 s of frames with no head event, and asserts `data-head-pitch` stays above 9.5 for 4 s. Mutation check: with `ScenePanel` resetting the head target 1 s after the last head event, the new test fails (`Expected: > 9.5, Received: 0`) while the unit test `ease converges and holds` still passes. Mutation reverted, build rebuilt to the committed bytes. Review focus 3 is now pinned by this e2e test; the unit test stays as a check of `easeFactor` alone. |
+| F3 | W9 (disconnect and recover) crashed the Playwright worker once in the full e2e run, so the suite can be flaky. | no | Not changed. W9 passed in the full e2e run after the fixes (`ok 21 ... W9 ... (8.2s)`). |
+| F4 | Unlock on any keydown, including modifier-only keys, may not count as a browser user activation, so the clip would be marked played yet stay silent. | no | Not changed. A clip is only appended to `__audioPlayed` when `play()` resolves, and a blocked `play()` is ignored. |
+
+Decisions taken without TJ while fixing:
+
+1. **F2 is pinned by an e2e test, not a unit test.** vitest runs in node with no DOM or WebGL, so `ScenePanel` cannot be rendered there, and the fix list allows no refactor that moves the head target into `scene.ts`. The test writes its events file to the OS temp folder, not to `tests/data/`, because the plan forbids new files there except `events_polish.jsonl`.
+2. **The plan file keeps its old pin text.** The fix is recorded here instead of editing `docs/jigsaw/polish/plans/2026-11-25-p2-viewer.md`.
+
+Runs after both fixes:
+
+```
+$ npx vitest run
+ Test Files  4 passed (4)
+      Tests  29 passed (29)
+
+$ npm run e2e
+  2 skipped
+  21 passed (2.5m)
+
+$ uv run ruff check .
+All checks passed!
+
+$ uv run pytest
+406 passed, 2 skipped in 377.41s (0:06:17)
+
+$ git diff --stat main -- jigsaw/types.py jigsaw/patch.py jigsaw/geometry.py jigsaw/decode.py jigsaw/vision.py jigsaw/render.py jigsaw/reader.py jigsaw/pose.py jigsaw/stable.py jigsaw/experiment results/sim_puzzle.csv results/sim_dense.csv results/sim_summary.md
+(nothing)
+```
+
+vitest now prints `Test Files  4 passed (4)`; the "Final runs" block above says 5 for the same 29 tests. The four test files are `state`, `scene`, `board` and `useCommands`.
