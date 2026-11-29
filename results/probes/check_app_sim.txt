@@ -1,0 +1,9 @@
+check_app_sim.py run on 2026-11-29 00:28 in .worktrees/p3-launch-app at 2ba4682 plus this script (committed next as test(P3)), Windows laptop, reachy-mini 1.15.0, reachy-mini-daemon --mockup-sim --no-media
+$ uv run python scripts/check_app_sim.py
+daemon running, mockup_sim_enabled True
+POST /api/apps/start-app/reachy_jigsaw
+first event {'type': 'mode', 'source': 'sim'}; announce R1 C1 turn 0: 'Row 1, column 1. It is the right way up.'; 5 non-identity head events
+head pitch sign: daemon +1 (pose[8] -0.1547), SimHead +1 MATCH
+app stopped, slot free 0.4 s after POST stop-current-app
+PASS
+exit 0

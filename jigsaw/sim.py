@@ -226,8 +226,8 @@ class SimHead:
             target = {"pitch": float(kw.get("pitch", 0)), "yaw": float(kw.get("yaw", 0))}
             if u < duration:
                 f = u / duration
-                # UNVERIFIED: same sign as reachy_mini.utils.create_head_pose(pitch=...); P3 Task 4 compares it
-                # with the simulated daemon
+                # Same pitch sign as the simulated daemon reports for create_head_pose(pitch=...): checked by
+                # scripts/check_app_sim.py, output in results/probes/check_app_sim.txt (P3 Task 4)
                 return _rot(prev["pitch"] + f * (target["pitch"] - prev["pitch"]),
                             prev["yaw"] + f * (target["yaw"] - prev["yaw"]))
             u -= duration
