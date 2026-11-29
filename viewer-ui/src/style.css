@@ -118,6 +118,16 @@ main {
 .piece.lit { animation: pulse 0.5s ease-in-out 4 alternate; }
 .piece .label { fill: var(--text); font-size: 11px; text-anchor: middle; dominant-baseline: middle; }
 
+/* arrival (V11): the outer <g> puts the origin at the cell centre, so the turn is about it */
+.piece .arrive { transform-box: view-box; transform-origin: 0 0; }
+.piece .arrive.turn { animation: arrive-turn 0.8s ease-out; }
+.piece .arrive.fade { animation: arrive-fade 0.8s ease-out; }
+@keyframes arrive-turn { from { transform: rotate(calc(-1 * var(--from-deg, 0deg))); } to { transform: rotate(0deg); } }
+@keyframes arrive-fade { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .piece .arrive.turn, .piece .arrive.fade { animation: none; }
+}
+
 .board .axis { fill: var(--muted); font-size: 11px; text-anchor: middle; dominant-baseline: central; }
 @keyframes pulse { to { opacity: 0.75; } }
 

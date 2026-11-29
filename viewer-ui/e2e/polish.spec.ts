@@ -1,8 +1,10 @@
 import { expect, type Page, test } from "@playwright/test";
-import { POLISH, type Replay, startReplay } from "./replay";
+import { readFileSync } from "node:fs";
+import { POLISH, type Replay, ROOT, startReplay } from "./replay";
 
 // Runs against tests/data/events_polish.jsonl at 10 events per second (one loop is about 5.4 s).
 const PORT = 8772;
+const outlines = JSON.parse(readFileSync(`${ROOT}/viewer-ui/src/outlines.json`, "utf8"));
 
 // 0.1 s of silence, 16-bit mono PCM at 16 kHz, as GET /audio/<id>.wav serves it.
 function silentWav(seconds = 0.1, rate = 16000): Buffer {
@@ -99,8 +101,10 @@ test("sound bar stays and nothing throws when play() rejects", async ({ page }) 
 test("V6: the head eases through the nod", async ({ page }) => {
   await page.goto(replay.url);
   const pitch = () => page.getByTestId("scene").getAttribute("data-head-pitch").then(Number);
-  await expect.poll(async () => Math.abs(await pitch()), { timeout: 15_000 }).toBeGreaterThan(4);
-  await expect.poll(async () => Math.abs(await pitch()), { timeout: 15_000 }).toBeLessThan(0.5);
+  // the nod is above 4 degrees for only about 0.3 s per 5.4 s loop: poll every 50 ms, not at the default
+  // back-off (up to 1 s), which can step over it
+  await expect.poll(async () => Math.abs(await pitch()), { timeout: 15_000, intervals: [50] }).toBeGreaterThan(4);
+  await expect.poll(async () => Math.abs(await pitch()), { timeout: 15_000, intervals: [50] }).toBeLessThan(0.5);
 });
 
 test("V8, V10: the piece shows with a pose, fades without, at 30 frames per second or more", async ({ page }) => {
@@ -113,4 +117,41 @@ test("V8, V10: the piece shows with a pose, fades without, at 30 frames per seco
   await page.waitForTimeout(2000);
   const n1 = await renders();
   expect((n1 - n0) / 2).toBeGreaterThanOrEqual(30);
+});
+
+test("V11: an announced piece turns into its slot from how it was held", async ({ page }) => {
+  await page.goto(replay.url);
+  const piece = page.getByTestId("piece-1-2");
+  await expect(piece).toHaveAttribute("data-filled", "true", { timeout: 15_000 });
+  await expect(piece).toHaveAttribute("data-arrival", "turn");
+  expect(await piece.evaluate((el) => getComputedStyle(el).getPropertyValue("--from-deg").trim())).toBe("-90deg");
+});
+
+test("V11: the turn starts a quarter turn clockwise, about the centre of the cell", async ({ page }) => {
+  // rotate_deg 90 is counter-clockwise (a quarter turn to the left), so the picture starts 90 degrees clockwise
+  await page.goto(replay.url);
+  const piece = page.getByTestId("piece-1-2");
+  await expect(piece).toHaveAttribute("data-arrival", "turn", { timeout: 15_000 });
+  // the centre of cell (1, 2) in board units (the outline with its knobs is not centred on it)
+  const centre = { x: 2.5 * (outlines.width / outlines.cols), y: 1.5 * (outlines.height / outlines.rows) };
+  const r = await piece.evaluate((el, c) => {
+    const turn = el.querySelector(".arrive")!;
+    const a = turn.getAnimations()[0];
+    a.pause();
+    a.currentTime = 0;
+    const box = (e: Element) => {
+      const b = e.getBoundingClientRect();
+      return { x: b.x + b.width / 2, y: b.y + b.height / 2, w: b.width, h: b.height };
+    };
+    const at0 = box(turn.querySelector("image")!);
+    a.finish();
+    const m = el.closest("svg")!.getScreenCTM()!;
+    const cell = new DOMPoint(c.x, c.y).matrixTransform(m);
+    return { at0, upright: box(turn.querySelector("image")!), cell: { x: cell.x, y: cell.y } };
+  }, centre);
+  // the picture centre turns 90 degrees clockwise about the cell centre
+  const [dx, dy] = [r.upright.x - r.cell.x, r.upright.y - r.cell.y];
+  expect(r.at0.x).toBeCloseTo(r.cell.x - dy, -1);
+  expect(r.at0.y).toBeCloseTo(r.cell.y + dx, -1);
+  expect(r.at0.w).toBeCloseTo(r.upright.h, -1);
 });

@@ -23,7 +23,7 @@ export function App() {
       <main>
         <CameraPanel frame={state.frame} />
         <ScenePanel frame={state.frame} headPose={state.headPose} />
-        <BoardPanel placed={state.placed} highlight={state.highlight} />
+        <BoardPanel placed={state.placed} highlight={state.highlight} arrivals={state.arrivals} />
       </main>
       <footer>
         <div className="link">
