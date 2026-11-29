@@ -63,4 +63,11 @@ The plan expected about 3.7 reads per second; the laptop gives 5.2 to 5.7 (the 3
 
 ## CI
 
-See the line below, added after the push.
+CI on `main` was already failing before P0 (run for ebb4dfd: failure). It installed only `.[dev,print]`, while `tests/test_experiment_stats.py` imports statsmodels on purpose (no skip) and `tests/test_app.py::test_run_demo_viewer_publishes_to_an_event_bus` needs Flask. Fixed by installing the extras, never by skipping a test: 345b941 adds `experiment` (run 46203421714 then failed on Flask only), c4c7dbd adds `viewer`.
+
+- ac743d7: https://github.com/TirtheshJani/COMP_5112_Research_Paper/actions/runs/46203268635 (ubuntu failure on statsmodels, windows cancelled)
+- c4c7dbd: https://github.com/TirtheshJani/COMP_5112_Research_Paper/actions/runs/46203874672 (test (windows-latest): success, test (ubuntu-latest): success)
+
+## R0 (robot benchmark, done the same evening)
+
+DECISIONS 38 and `results/probes/r0_bench_robot.txt`: 1.5 to 1.6 reads per second on the CM4, 20 of 20 correct, no change to the robot's app environment.
