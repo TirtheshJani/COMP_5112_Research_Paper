@@ -119,10 +119,69 @@ One `reviewer` subagent (fresh eyes, read-only, given the spec, the plan and the
 | F4 | minor, not confirmed | `check_app_sim.py` cleanup: if `stop-current-app` failed, `daemon.terminate()` on Windows kills only the daemon, and the app subprocess could keep 8042. | Not changed. After the run no python or daemon process was left and nothing listened on 8000 or 8042 (checked with Get-CimInstance and Get-NetTCPConnection). |
 | F5 | minor, no defect | DEPLOY_ROBOT: core requirements numpy and opencv-python are already satisfied on the robot; quoting of the `comm` line is correct for Git Bash plus remote bash. | No change. |
 | F6 | note | UNVERIFIED marks: removals are backed by `results/probes/check_app_sim.txt`; the sim.py one supports a sign claim only. | No change; that is all it claims. |
-| F7 | minor | `test_the_app_calls_none_of_the_banned_sdk_methods` is a text check and cannot see an indirect call. | No change; the file has 26 lines. |
+| F7 | minor | `test_the_app_calls_none_of_the_banned_sdk_methods` is a text check and cannot see an indirect call. | No change; the file has 30 lines. |
 
 Review Focus, from the reviewer: 1 pinned by `test_robot_failure_exits_2_or_falls_back` (and now the F1 test); 2 pinned by `test_taken_port_is_reported` with a really bound socket; 3 pinned by `test_keyboard_interrupt_is_a_clean_exit` (not covering Ctrl+C inside `wait()`, which `main` catches the same way); 4 by `check_app_sim.py`, slot free 0.4 s after stop, not specifically mid-sentence; 5 pinned by `test_probe_returns_none_fast_on_a_name_that_does_not_resolve` and the message test.
 
 ## Verify
 
-(filled in after the Phase 3 Verify ran)
+Phase 3 Verify at 7864f37 (the branch head before this handoff edit; nothing but this file changed after it), run under the overnight memory rules: the check, then pytest one file per process, then ruff. Copied from the log:
+
+```
+=== Phase 3 verify at 7864f37 2026-11-29 00:35:31, free 6983 MB
+$ uv run python scripts/check_app_sim.py
+daemon running, mockup_sim_enabled True
+POST /api/apps/start-app/reachy_jigsaw
+first event {'type': 'mode', 'source': 'sim'}; announce R1 C1 turn 0: 'Row 1, column 1. It is the right way up.'; 5 non-identity head events
+head pitch sign: daemon +1 (pose[8] -0.1425), SimHead +1 MATCH
+app stopped, slot free 0.3 s after POST stop-current-app
+PASS
+exit 0
+=== pytest in parts at 7864f37 2026-11-29 00:35:48
+tests/test_app.py | free 6994MB | 27 passed in 96.11s (0:01:36)
+tests/test_bench_reader.py | free 6971MB | 2 passed in 0.77s
+tests/test_decode.py | free 6962MB | 15 passed in 6.83s
+tests/test_end_to_end.py | free 6971MB | 1 passed in 6.94s
+tests/test_experiment_contrast.py | free 6999MB | 8 passed in 0.84s
+tests/test_experiment_figures.py | free 6982MB | 1 passed in 4.70s
+tests/test_experiment_runner.py | free 6991MB | 29 passed in 1.71s
+tests/test_experiment_scripts.py | free 6984MB | 7 passed in 1.71s
+tests/test_experiment_stats.py | free 6991MB | 54 passed in 12.50s
+tests/test_experiment_sweep.py | free 6978MB | 14 passed in 28.39s
+tests/test_launch.py | free 7001MB | 18 passed in 5.16s
+tests/test_patch.py | free 7002MB | 7 passed in 0.42s
+tests/test_pose.py | free 6997MB | 3 passed in 0.28s
+tests/test_printing.py | free 6987MB | 4 passed in 1.92s
+tests/test_protocol.py | free 7020MB | 29 passed in 40.35s
+tests/test_reachy_app.py | free 6962MB | 5 passed in 1.69s
+tests/test_reader.py | free 6968MB | 3 passed in 1.02s
+tests/test_render.py | free 6970MB | 4 passed in 0.39s
+tests/test_reproduce_all.py | free 6966MB | 26 passed in 0.68s
+tests/test_robot_probes.py | free 6967MB | 27 passed in 0.35s
+tests/test_robot_reachy.py | free 6974MB | 44 passed in 1.30s
+tests/test_robot_sources.py | free 6971MB | 7 passed in 1.37s
+tests/test_session.py | free 6990MB | 10 passed in 13.76s
+tests/test_sim.py | free 6987MB | 15 passed in 40.97s
+tests/test_stable.py | free 6984MB | 17 passed in 0.27s
+tests/test_types.py | free 6972MB | 3 passed in 0.26s
+tests/test_viewer_audio.py | free 6979MB | 4 passed in 0.27s
+tests/test_viewer_commands.py | free 6985MB | 3 passed in 0.17s
+tests/test_viewer_events.py | free 6994MB | 11 passed in 0.29s
+tests/test_viewer_head.py | free 6985MB | 3 passed in 0.40s
+tests/test_viewer_outlines.py | free 6982MB | 3 passed in 0.35s
+tests/test_viewer_replay.py | free 6989MB | 3 passed in 1.75s
+tests/test_viewer_server.py | free 6988MB | 21 passed in 1.72s
+tests/test_vision.py | free 6978MB | 7 passed in 38.27s
+tests/test_voice_commands.py | free 6981MB | 19 passed in 0.38s
+tests/test_voice_pack.py | free 6966MB | 5 passed in 0.35s
+tests/test_voice_phrases.py | free 6965MB | 15 passed in 0.27s
+tests/test_voice_stt.py | free 6968MB | 9 passed, 1 skipped in 0.27s
+tests/test_voice_tts.py | free 6962MB | 4 passed, 2 skipped in 0.27s
+=== done 2026-11-29 00:41:27
+$ uv run ruff check . --extend-exclude paper/final
+All checks passed!
+$ git diff --stat ebb4dfd -- <frozen core>
+(end of frozen diff, exit 0)
+```
+
+Summed: 487 passed, 3 skipped, 0 failed (the 3 skips are voice tests: this worktree's venv has no `voice` extra; on main with every extra they run). ruff is run with `--extend-exclude paper/final` because `paper/final/` is TJ's untracked folder and not part of any commit.
