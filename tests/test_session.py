@@ -122,14 +122,39 @@ def test_looping_story_resets_the_board():
         s.close()
 
 
-def test_stop_event_ends_the_session():
+class StopMidSentence:
+    """AudioOut around the session's own: sets stop as a sentence starts and counts sentences played to the end."""
+
+    def __init__(self, inner, stop: threading.Event):
+        self.inner, self.stop = inner, stop
+        self.started = self.finished = 0
+
+    def play(self, pcm, rate):
+        self.started += 1
+        self.stop.set()
+        self.inner.play(pcm, rate)
+        time.sleep(0.3)                                                     # longer than the watcher's 0.1 s poll
+        self.finished += 1
+
+    def is_playing(self):
+        return self.inner.is_playing()
+
+
+def test_stop_event_during_a_sentence_ends_the_session_after_that_sentence_and_its_nod():
     s = open_session("sim", loop=True, viewer_port=free_port())
     stop = threading.Event()
-    threading.Timer(1.0, stop.set).start()
+    s.audio_out = audio = StopMidSentence(s.audio_out, stop)
+    nods = []
+    head_nod = s.gestures.nod
+    s.gestures.nod = lambda: (head_nod(), nods.append(1))
     t0 = time.monotonic()
-    out = run_session(s, stop=stop)
-    s.close()
-    assert time.monotonic() - t0 < 10 and out["frames"] >= 1
+    try:
+        out = run_session(s, stop=stop, max_frames=400)                    # max_frames only keeps a bug from hanging
+    finally:
+        s.close()
+    assert stop.is_set() and audio.started == audio.finished == 1 and len(nods) == 1
+    assert len(out["announced"]) == 1 and out["gave_up"] == 0 and out["frames"] < 400
+    assert time.monotonic() - t0 < 60
 
 
 def test_unknown_mode_and_missing_arguments():
