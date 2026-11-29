@@ -17,3 +17,15 @@ def test_merged_returns_the_first_listener_with_a_command():
     a.push("next")
     b.push("again")
     assert m.poll() == "next"
+
+
+def test_merged_close_closes_the_listeners_that_can_close():
+    class Closing(CommandQueue):
+        closed = False
+
+        def close(self):
+            self.closed = True
+
+    a, b = CommandQueue(), Closing()
+    Merged(a, b).close()
+    assert b.closed

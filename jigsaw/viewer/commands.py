@@ -34,3 +34,9 @@ class Merged:
             if command is not None:
                 return command
         return None
+
+    def close(self) -> None:
+        """Close every listener that has close(), such as voice.stt.CommandListener."""
+        for listener in self.listeners:
+            if hasattr(listener, "close"):
+                listener.close()
