@@ -145,3 +145,65 @@ def test_committed_build_is_served_with_its_assets(bus):
     assert any(a.endswith(".js") for a in assets) and any(a.endswith(".css") for a in assets)
     for a in assets:
         assert c.get(a).status_code == 200, a
+
+
+# P1: commands, audio and the back grid ------------------------------------------------------------------------
+
+import cv2  # noqa: E402
+import numpy as np  # noqa: E402
+
+from jigsaw.patch import back_grid  # noqa: E402
+from jigsaw.viewer.audio import AudioStore  # noqa: E402
+from jigsaw.viewer.commands import CommandQueue  # noqa: E402
+
+
+@pytest.fixture
+def queue():
+    return CommandQueue()
+
+
+@pytest.fixture
+def store():
+    return AudioStore()
+
+
+@pytest.fixture
+def cmd_client(bus, tmp_path, queue, store):
+    (tmp_path / "index.html").write_text("<!doctype html><title>viewer</title>")
+    return create_app(bus, static_dir=tmp_path, picture=None, commands=queue, audio=store).test_client()
+
+
+def test_command_goes_to_the_queue(cmd_client, queue):
+    assert cmd_client.post("/command", json={"command": "again"}).status_code == 204
+    assert queue.poll() == "again"
+
+
+@pytest.mark.parametrize("body,code", [({"command": "stop"}, 400), ({"command": "dance"}, 400), ({}, 400),
+                                       (["again"], 400)])
+def test_command_refuses_other_words(cmd_client, queue, body, code):
+    assert cmd_client.post("/command", json=body).status_code == code and queue.poll() is None
+
+
+def test_command_needs_json_and_a_queue(cmd_client, client):
+    assert cmd_client.post("/command", data={"command": "again"}).status_code == 415
+    assert client.post("/command", json={"command": "again"}).status_code == 404
+
+
+def test_reset_with_a_queue_pushes_reset_and_publishes_nothing(cmd_client, queue, bus):
+    sub = bus.subscribe(heartbeat=0.05)
+    assert cmd_client.post("/reset", json={}).status_code == 204
+    assert queue.poll() == "reset" and next(sub) is None
+
+
+def test_audio_route(cmd_client, store, client):
+    clip = store.put(np.zeros(160, np.float32), 16000)
+    r = cmd_client.get(f"/audio/{clip}.wav")
+    assert r.status_code == 200 and r.data[:4] == b"RIFF" and r.mimetype == "audio/wav"
+    assert cmd_client.get("/audio/999.wav").status_code == 404
+    assert client.get(f"/audio/{clip}.wav").status_code == 404
+
+
+def test_back_png_is_the_printed_grid(client):
+    img = cv2.imdecode(np.frombuffer(client.get("/back.png").data, np.uint8), cv2.IMREAD_GRAYSCALE)
+    assert img.shape == (72, 52)
+    assert np.array_equal(img > 127, back_grid() == 1)

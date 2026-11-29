@@ -1,6 +1,7 @@
 """The Reachy Mini Wireless behind the four Protocols of jigsaw.types (CONTRACTS.md section 3, S3 R6 to R11).
 
-connect(host) returns a ReachyRobot that is a FrameSource, Gestures, AudioOut and AudioIn. This is the
+connect(host) returns a ReachyRobot that is a FrameSource, Gestures, AudioOut and AudioIn. HeadGestures, its base
+class, is the Gestures part alone, for a simulated daemon with no camera or audio (P1 S11). This is the
 only module that calls goto_target and push_audio_sample (CLAUDE.md rule 6). reachy_mini is imported
 inside connect(), so `import jigsaw.robot.reachy` works without the SDK.
 
@@ -73,19 +74,57 @@ def _is_move_busy(e: BaseException) -> bool:
     return any(c.__name__ == "MoveBusyError" for c in type(e).__mro__)
 
 
-class ReachyRobot:
-    """FrameSource, Gestures, AudioOut and AudioIn over one connected ReachyMini (`mini`).
+class HeadGestures:
+    """Gestures over one connected ReachyMini (`mini`); needs no camera or audio.
 
     head_pose builds a head target from pitch/yaw keywords in degrees (reachy_mini.utils.create_head_pose).
+    """
+
+    def __init__(self, mini, head_pose: Callable[..., object]) -> None:
+        self.mini, self.head_pose = mini, head_pose
+
+    def _gesture(self, name: str, steps) -> None:
+        # UNVERIFIED: goto_target blocks until the move ends and raises MoveBusyError (reachy_mini.py:724,
+        # io/ws_client.py:324); seen only on the mockup simulator so far.
+        for i, (kw, duration) in enumerate(steps):
+            try:
+                self.mini.goto_target(head=self.head_pose(**kw, degrees=True), duration=duration)
+            except Exception as e:
+                if not _is_move_busy(e):
+                    raise
+                where = "head not moved" if i == 0 else f"head left at {steps[i - 1][0]} degrees"
+                log.warning("%s stopped at step %d of %d: robot busy with another move (%s); %s",
+                            name, i + 1, len(steps), e, where)
+                return
+
+    def nod(self) -> None:
+        self._gesture("nod", NOD)
+
+    def shake(self) -> None:
+        self._gesture("shake", SHAKE)
+
+    def current_head_pose(self) -> list[float] | None:
+        """16 numbers, row-major 4 x 4, or None when the robot cannot say."""
+        try:
+            # UNVERIFIED: reachy_mini.py:953 get_current_head_pose, row-major 4 x 4, safe from a second thread; P4 step 6b
+            return np.asarray(self.mini.get_current_head_pose(), float).ravel().tolist()
+        except Exception:
+            return None
+
+
+class ReachyRobot(HeadGestures):
+    """FrameSource, Gestures, AudioOut and AudioIn over one connected ReachyMini (`mini`).
+
     clock gives Frame.t, times the no-new-frame warning and times play(); play() blocks with sleep (tests inject
-    fakes for both).
+    fakes for both). With owns_mini=False, close() leaves the ReachyMini open for whoever lent it.
     """
 
     name = "reachy"
 
     def __init__(self, mini, head_pose: Callable[..., object], clock: Callable[[], float] = time.monotonic,
-                 sleep: Callable[[float], None] = time.sleep):
-        self.mini, self.head_pose, self._clock, self._sleep = mini, head_pose, clock, sleep
+                 sleep: Callable[[float], None] = time.sleep, owns_mini: bool = True):
+        super().__init__(mini, head_pose)
+        self._clock, self._sleep, self.owns_mini = clock, sleep, owns_mini
         media = mini.media
         self.out_rate = int(media.get_output_audio_samplerate())
         self.rate = int(media.get_input_audio_samplerate())
@@ -174,29 +213,8 @@ class ReachyRobot:
                 getattr(self.mini.media, stop)()
             except Exception as e:
                 log.warning("%s failed: %r", stop, e)
-        self.mini.__exit__(None, None, None)
-
-    # Gestures
-
-    def _gesture(self, name: str, steps) -> None:
-        # UNVERIFIED: goto_target blocks until the move ends and raises MoveBusyError (reachy_mini.py:724,
-        # io/ws_client.py:324); seen only on the mockup simulator so far.
-        for i, (kw, duration) in enumerate(steps):
-            try:
-                self.mini.goto_target(head=self.head_pose(**kw, degrees=True), duration=duration)
-            except Exception as e:
-                if not _is_move_busy(e):
-                    raise
-                where = "head not moved" if i == 0 else f"head left at {steps[i - 1][0]} degrees"
-                log.warning("%s stopped at step %d of %d: robot busy with another move (%s); %s",
-                            name, i + 1, len(steps), e, where)
-                return
-
-    def nod(self) -> None:
-        self._gesture("nod", NOD)
-
-    def shake(self) -> None:
-        self._gesture("shake", SHAKE)
+        if self.owns_mini:
+            self.mini.__exit__(None, None, None)
 
     # AudioOut
 

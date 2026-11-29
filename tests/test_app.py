@@ -153,14 +153,15 @@ def test_events_follow_the_contract_and_are_json():
     frames = bus.of("frame")
     assert len(bus.jpegs) == 5 and all(j[:2] == b"\xff\xd8" for j in bus.jpegs)
     first = frames[0]
-    assert set(first) == {"type", "t", "grid", "rvec", "tvec", "decision"}
+    assert set(first) == {"type", "t", "grid", "rvec", "tvec", "decision", "cells"}
     assert first["decision"] == {"kind": "read", "row": 3, "col": 2, "turn": 1}
     assert len(first["grid"]) == 4 and all(0 <= x <= SIZE[0] and 0 <= y <= SIZE[1] for x, y in first["grid"])
     assert len(first["rvec"]) == 3 and len(first["tvec"]) == 3 and first["tvec"][2] > 0
-    assert bus.of("announce") == [{"type": "announce", "row": 3, "col": 2, "turn": 1, "text": phrase_read(Read(3, 2, 1))}]
+    assert bus.of("announce") == [{"type": "announce", "row": 3, "col": 2, "turn": 1, "text": phrase_read(Read(3, 2, 1)),
+                                   "rotate_deg": 90}]
     assert bus.of("board")[-1] == {"type": "board", "placed": [[3, 2]]}
     assert frames[-1] == {"type": "frame", "t": 10.1, "grid": None, "rvec": None, "tvec": None,
-                          "decision": {"kind": "reject", "reason": "no_grid"}}
+                          "decision": {"kind": "reject", "reason": "no_grid"}, "cells": None}
 
 
 def test_grid_corners_come_from_the_homography():
@@ -489,3 +490,63 @@ def test_an_ask_that_gave_up_stops_stable_giving_up_again(monkeypatch):
     out = app.run(FakeFrameSource([np.zeros((4, 4, 3), np.uint8)] * 17), FakeGestures(), FakeAudioOut(),
                   listener=listener, synthesize=spoken, clock=lambda: -1e9)
     assert out["gave_up"] == 1 and out["dropped"] == 0
+
+
+# P1 additions: reset, grid shape, rotation ---------------------------------------------------------------------
+
+def piece_frames(row, col, turn, n):
+    """n rendered frames of one piece, each with its own seed."""
+    return [shot(row, col, 90 * turn, seed=s) for s in range(n)]
+
+
+class ScriptedListener:
+    """Returns commands[i] on poll i, then None."""
+
+    def __init__(self, commands):
+        self.commands, self.i = list(commands), 0
+
+    def poll(self):
+        c = self.commands[self.i] if self.i < len(self.commands) else None
+        self.i += 1
+        return c
+
+
+def run_frames(frames, listener=None):
+    """app.run over the frames with K; the clock stays far behind every frame, so no frame is dropped."""
+    bus = ListBus()
+    out = app.run(FakeFrameSource(frames, K=K), FakeGestures(), FakeAudioOut(), bus=bus, listener=listener,
+                  synthesize=silent, clock=lambda: -1e9)
+    return out, bus
+
+
+def run_one_piece(row, col, turn, frames):
+    return run_frames(piece_frames(row, col, turn, frames))[1]
+
+
+def test_frame_event_carries_the_grid_shape():
+    bus = run_one_piece(row=1, col=2, turn=1, frames=4)
+    frames = [e for e in bus.events if e["type"] == "frame" and e["grid"] is not None]
+    assert frames and all(len(e["cells"]) == 2 and min(e["cells"]) >= 10 for e in frames)
+    empty = app.frame_event(Frame(np.zeros((8, 8, 3), np.uint8), 0.0, None, None), Reject("no_grid"), None)
+    assert empty["cells"] is None
+
+
+def test_announce_event_carries_rotate_deg():
+    bus = run_one_piece(row=1, col=2, turn=1, frames=4)
+    (a,) = [e for e in bus.events if e["type"] == "announce"]
+    assert a["rotate_deg"] == 90
+
+
+def test_reset_clears_the_board_and_lets_the_piece_be_announced_again():
+    # 4 frames of piece (1, 2), then "reset" on the 5th poll, then 4 more frames of the same piece
+    out, bus = run_frames(piece_frames(1, 2, 1, n=9), listener=ScriptedListener([None] * 4 + ["reset"]))
+    boards = [e["placed"] for e in bus.events if e["type"] == "board"]
+    assert boards == [[], [[1, 2]], [], [[1, 2]]]
+    assert len(out["announced"]) == 2
+
+
+def test_reset_forgets_the_run_being_counted():
+    # two equal reads, reset, one more read: 3 equal reads in total but no announce, because reset split them
+    out, bus = run_frames(piece_frames(1, 2, 1, n=4), listener=ScriptedListener([None, None, "reset"]))
+    assert out["announced"] == []
+    assert len(bus.of("frame")) == 3

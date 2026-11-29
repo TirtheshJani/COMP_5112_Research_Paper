@@ -2,9 +2,9 @@
 
 publish never blocks: each subscriber has its own bounded queue. When a slow client's queue is full,
 its oldest frame event is dropped first, so board, announce, give_up and head events are kept as long
-as there are frames to drop. The bus remembers the last board, the last spoken sentence (announce or
-give_up, cleared by an empty board) and the last head pose, and replays them to each new subscriber,
-so a page opened or reconnected mid-demo shows the current board.
+as there are frames to drop. The bus remembers the session mode, the last board, the last spoken sentence
+(announce or give_up, cleared by an empty board) and the last head pose, and replays them in that order to
+each new subscriber, so a page opened or reconnected mid-demo shows the current board.
 
 Events are the dicts of CONTRACTS section 5. They are shared between subscribers and serialised later,
 so the publisher must not change an event after publishing it. The latest camera JPEG is kept apart
@@ -55,7 +55,7 @@ class EventBus:
         self._subs: list[Subscription] = []
         self._lock = threading.Lock()
         self._frame: bytes | None = None
-        self._state: dict[str, dict] = {}     # "board", "status", "head": last event of each
+        self._state: dict[str, dict] = {}     # "mode", "board", "status", "head": last event of each
 
     def publish(self, event: dict) -> None:
         kind = event.get("type")
@@ -66,8 +66,8 @@ class EventBus:
                     self._state.pop("status", None)
             elif kind in ("announce", "give_up"):
                 self._state["status"] = event
-            elif kind == "head":
-                self._state["head"] = event
+            elif kind in ("head", "mode"):
+                self._state[kind] = event
             subs = list(self._subs)
         for sub in subs:
             sub._push(event)
@@ -80,7 +80,7 @@ class EventBus:
         """
         sub = Subscription(self, self._maxlen, heartbeat)
         with self._lock:
-            for key in ("board", "status", "head"):
+            for key in ("mode", "board", "status", "head"):
                 if key in self._state:
                     sub._push(self._state[key])
             self._subs.append(sub)

@@ -11,7 +11,7 @@ import numpy as np
 import pytest
 
 from jigsaw.robot import reachy
-from jigsaw.robot.reachy import ReachyRobot, connect, correct_k
+from jigsaw.robot.reachy import HeadGestures, ReachyRobot, connect, correct_k
 from jigsaw.types import AudioIn, AudioOut, Frame, FrameSource, Gestures
 
 
@@ -59,9 +59,14 @@ class StubMedia:
         return self.audio.pop(0) if self.audio else None
 
 
+DEFAULT_MEDIA = object()
+
+
 class StubMini:
-    def __init__(self, media=None, busy=False):
-        self.media = media or StubMedia()
+    """media=None stands for a simulated daemon with no camera and no audio."""
+
+    def __init__(self, media=DEFAULT_MEDIA, busy=False):
+        self.media = StubMedia() if media is DEFAULT_MEDIA else media
         self.moves: list[tuple[dict, float]] = []
         self.busy = busy
         self.exited = 0
@@ -70,6 +75,9 @@ class StubMini:
         if self.busy:
             raise MoveBusyError("a move is already running")
         self.moves.append((head, duration))
+
+    def get_current_head_pose(self):
+        return np.eye(4)
 
     def __exit__(self, *exc):
         self.exited += 1
@@ -502,3 +510,34 @@ def test_resample_of_a_signal_shorter_than_the_filter_keeps_its_level():
     out = reachy.resample(np.ones(10, np.float32), 48000, 16000)
     assert len(out) == 3
     assert out == pytest.approx(1.0, abs=1e-6)
+
+
+# HeadGestures and a borrowed mini (P1 S11)
+
+def test_head_gestures_need_no_media():
+    mini = StubMini(media=None)
+    g = HeadGestures(mini, pose)
+    g.nod()
+    assert len(mini.moves) == 3 and isinstance(g, Gestures)
+    assert g.current_head_pose() == list(np.eye(4).ravel())
+
+
+def test_current_head_pose_is_none_when_the_sdk_raises():
+    mini = StubMini(media=None)
+
+    def boom():
+        raise ConnectionError("daemon gone")
+    mini.get_current_head_pose = boom
+    assert HeadGestures(mini, pose).current_head_pose() is None
+
+
+def test_robot_is_head_gestures():
+    assert isinstance(ReachyRobot(StubMini(), pose), HeadGestures)
+
+
+def test_close_leaves_a_borrowed_mini_open():
+    mini = StubMini()
+    ReachyRobot(mini, pose, owns_mini=False).close()
+    assert mini.exited == 0
+    ReachyRobot(mini, pose).close()
+    assert mini.exited == 1

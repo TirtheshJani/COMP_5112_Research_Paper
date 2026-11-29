@@ -11,3 +11,4 @@ viewer-ui/dist/
 *.onnx
 results/
 reachy_mini-main.zip
+assets/voice/speech_pack.npz
