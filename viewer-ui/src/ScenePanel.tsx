@@ -203,7 +203,7 @@ export function ScenePanel({ frame, headPose }: { frame: FrameEvent | null; head
     };
 
     const view = new THREE.PerspectiveCamera(42, 1, 0.05, 100); // in front of the robot, to its right
-    view.position.set(6.6, 2.4, -1.9);
+    view.position.set(8.9, 3.4, -1.95);
     view.lookAt(0, -0.55, -1.7);
 
     const resize = () => {

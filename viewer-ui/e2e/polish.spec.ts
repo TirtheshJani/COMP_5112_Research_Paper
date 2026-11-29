@@ -155,3 +155,16 @@ test("V11: the turn starts a quarter turn clockwise, about the centre of the cel
   expect(r.at0.y).toBeCloseTo(r.cell.y + dx, -1);
   expect(r.at0.w).toBeCloseTo(r.upright.h, -1);
 });
+
+test("V14: no text under 28 px at 1920 x 1080", async ({ page }) => {
+  await page.goto(replay.url);
+  await expect(page.getByTestId("mode-badge")).toBeVisible({ timeout: 10_000 });
+  const small = await page.evaluate(() =>
+    [...document.querySelectorAll("body *")]
+      .filter((el) => [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent!.trim()))
+      .filter((el) => !el.closest("svg"))
+      .map((el) => [el.tagName, parseFloat(getComputedStyle(el).fontSize)] as const)
+      .filter(([, px]) => px < 28),
+  );
+  expect(small).toEqual([]);
+});
