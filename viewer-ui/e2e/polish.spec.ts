@@ -1,8 +1,29 @@
-import { expect, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 import { POLISH, type Replay, startReplay } from "./replay";
 
 // Runs against tests/data/events_polish.jsonl at 10 events per second (one loop is about 5.4 s).
 const PORT = 8772;
+
+// 0.1 s of silence, 16-bit mono PCM at 16 kHz, as GET /audio/<id>.wav serves it.
+function silentWav(seconds = 0.1, rate = 16000): Buffer {
+  const n = Math.round(seconds * rate);
+  const b = Buffer.alloc(44 + 2 * n);
+  b.write("RIFF", 0);
+  b.writeUInt32LE(36 + 2 * n, 4);
+  b.write("WAVEfmt ", 8);
+  b.writeUInt32LE(16, 16);
+  b.writeUInt16LE(1, 20); // PCM
+  b.writeUInt16LE(1, 22); // mono
+  b.writeUInt32LE(rate, 24);
+  b.writeUInt32LE(2 * rate, 28);
+  b.writeUInt16LE(2, 32);
+  b.writeUInt16LE(16, 34);
+  b.write("data", 36);
+  b.writeUInt32LE(2 * n, 40);
+  return b;
+}
+const mockAudio = (page: Page) =>
+  page.route("**/audio/*.wav", (r) => r.fulfill({ status: 200, contentType: "audio/wav", body: silentWav() }));
 
 let replay: Replay;
 test.beforeEach(async () => {
@@ -36,4 +57,41 @@ test("a failed command shows a note for 2 s", async ({ page }) => {
   await page.keyboard.press("w");
   await expect(page.getByTestId("cmd-failed")).toBeVisible();
   await expect(page.getByTestId("cmd-failed")).toBeHidden({ timeout: 4000 });
+});
+
+test("V3: the sound bar goes on the first click and clips then play once each", async ({ page }) => {
+  await mockAudio(page);
+  await page.goto(replay.url);
+  await expect(page.getByTestId("sound-bar")).toBeVisible();
+  await page.getByTestId("sound-bar").click();
+  await expect(page.getByTestId("sound-bar")).toBeHidden();
+  await expect
+    .poll(() => page.evaluate(() => (window as Window & { __audioPlayed?: number[] }).__audioPlayed), { timeout: 15_000 })
+    .toContain(1);
+  const played = await page.evaluate(() => (window as Window & { __audioPlayed?: number[] }).__audioPlayed!);
+  expect(new Set(played).size).toBe(played.length);
+});
+
+test("?mute=1 hides the bar and fetches no audio", async ({ page }) => {
+  let fetched = 0;
+  await page.route("**/audio/*.wav", (r) => {
+    fetched++;
+    return r.abort();
+  });
+  await page.goto(replay.url + "/?mute=1");
+  await expect(page.getByTestId("mode-badge")).toBeVisible({ timeout: 10_000 });
+  await page.waitForTimeout(8000);
+  await expect(page.getByTestId("sound-bar")).toHaveCount(0);
+  expect(fetched).toBe(0);
+});
+
+test("sound bar stays and nothing throws when play() rejects", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(String(e)));
+  await page.route("**/audio/*.wav", (r) => r.fulfill({ status: 404 }));
+  await page.goto(replay.url);
+  await page.waitForTimeout(8000);
+  await expect(page.getByTestId("sound-bar")).toBeVisible();
+  await expect(page.getByTestId("board")).toBeVisible();
+  expect(errors).toEqual([]);
 });

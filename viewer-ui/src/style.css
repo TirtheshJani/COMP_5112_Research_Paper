@@ -29,6 +29,18 @@ body {
   gap: var(--gap);
   padding: var(--gap) 32px;
 }
+.app.with-bar { grid-template-rows: auto auto 1fr auto; }
+
+/* shown until the first click or key press turns the sound on */
+.sound-bar {
+  width: 100%;
+  font-weight: 700;
+  color: #000;
+  background: var(--lit);
+  border-color: var(--lit);
+  padding: 8px 20px;
+}
+.sound-bar:hover { border-color: var(--text); }
 
 /* status line across the top */
 .status {
