@@ -8,6 +8,7 @@ Local notes for coding agents, as the reachy-mini SDK's agent guide asks. Each v
 - Daemon: version 1.15.0, state "running", Wi-Fi address 10.0.0.100, HTTP port 8000 (`/api/daemon/status` in results/probes/p1.txt).
 - SDK on the laptop: reachy-mini 1.15.0, pinned in the `robot` group of pyproject.toml; GStreamer runtime gstreamer-bundle 1.28.3; Python 3.13.12 (results/probes/versions.txt). SDK and daemon versions match; p2.txt shows no version-mismatch warning at connect.
 - Connect from code: `jigsaw.robot.reachy.connect("10.0.0.100")`, which calls `ReachyMini(connection_mode="network", host="10.0.0.100")`. Media arrive over WebRTC (`GstWebRTCClient`, results/probes/p2.txt). Whether `reachy-mini.local` resolves on this Windows laptop is not recorded, so pass the IP.
+- Demo starters (P3, 29 Nov): the Reachy Mini app `reachy_jigsaw` (apps/reachy_jigsaw, serves its page on port 8042, started from Reachy Mini Control) and the laptop launcher `jigsaw-demo` / `Start Jigsaw Demo.cmd` (page on 8765). Both open the same `jigsaw.session`.
 - Before connecting: robot on and booted, laptop on the same Wi-Fi, the conversation app stopped in the robot's dashboard.
 - Never call `wake_up()`, `goto_sleep()`, `play_move()`, `play_sound()`, `start_head_tracking()` or `enable_wobbling()` (CLAUDE.md rule 7). Only `jigsaw/robot/reachy.py` calls `goto_target` and `push_audio_sample` (rule 6).
 
