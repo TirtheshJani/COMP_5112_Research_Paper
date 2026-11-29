@@ -118,20 +118,38 @@ def open_session(mode: str, *, mini=None, host: str | None = None, frames_dir: s
 
 def run_session(s: Session, stop: threading.Event | None = None, max_frames: int | None = None) -> dict:
     """jigsaw.app.run over the session's parts with synthesizer(). When stop is set, "stop" is pushed and the
-    source closed, so the loop ends after the sentence in progress."""
+    source closed, so the loop ends after the sentence in progress.
+
+    The source is closed only while the app waits for a frame or after it returned, never while it works on a
+    frame: in robot mode the source is the ReachyRobot, whose close() would cut the sentence and close the mini
+    under a running nod."""
     done = threading.Event()
+    busy = threading.Lock()                     # held while the app works on a frame (speech and gestures too)
+
+    class Gated:
+        def frames(self):
+            for frame in s.source.frames():
+                with busy:
+                    yield frame
 
     def watch() -> None:
         while not stop.wait(0.1):
             if done.is_set():
                 return
         s.commands.push("stop")
-        s.source.close()
+        held = False
+        while not done.is_set() and not (held := busy.acquire(timeout=0.1)):
+            pass
+        try:
+            s.source.close()
+        finally:
+            if held:
+                busy.release()
 
     if stop is not None:
         threading.Thread(target=watch, name="session-stop", daemon=True).start()
     try:
-        return app.run(s.source, s.gestures, s.audio_out, bus=s.bus, listener=s.listener, max_frames=max_frames,
+        return app.run(Gated(), s.gestures, s.audio_out, bus=s.bus, listener=s.listener, max_frames=max_frames,
                        synthesize=synthesizer())
     finally:
         done.set()

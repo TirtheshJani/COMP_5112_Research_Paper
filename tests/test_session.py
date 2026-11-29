@@ -10,11 +10,11 @@ import pytest
 
 pytest.importorskip("flask")
 
-from test_robot_reachy import StubMini, _fake_sdk  # noqa: E402
+from test_robot_reachy import StubMedia, StubMini, _fake_sdk, pose  # noqa: E402
 
 from jigsaw.robot.reachy import HeadGestures, ReachyRobot  # noqa: E402
 from jigsaw.session import open_session, run_session  # noqa: E402
-from jigsaw.sim import SimHead, StorySource  # noqa: E402
+from jigsaw.sim import Beat, Scene, SimHead, StorySource, render_scene  # noqa: E402
 from jigsaw.viewer.audio import BrowserAudio  # noqa: E402
 from jigsaw.viewer.commands import Merged  # noqa: E402
 
@@ -155,6 +155,51 @@ def test_stop_event_during_a_sentence_ends_the_session_after_that_sentence_and_i
     assert stop.is_set() and audio.started == audio.finished == 1 and len(nods) == 1
     assert len(out["announced"]) == 1 and out["gave_up"] == 0 and out["frames"] < 400
     assert time.monotonic() - t0 < 60
+
+
+def test_stop_during_a_sentence_on_an_owned_robot_closes_it_only_after_the_sentence_and_the_nod(monkeypatch):
+    from jigsaw import session
+
+    beat = Beat(0, 0, 0, seed=1)
+    images = [render_scene(Scene(0, beat, 0.0, False, w)) for w in (0.0, 0.5)]    # two, so no frame repeats
+    events: list[str] = []
+    stop = threading.Event()
+
+    class Media(StubMedia):
+        n = 0
+
+        def get_frame(self):
+            self.n += 1
+            time.sleep(1 / 15)
+            return images[self.n % 2]
+
+        def push_audio_sample(self, data):
+            events.append("sentence")
+            stop.set()
+
+        def stop_playing(self):
+            events.append("stop_playing")
+
+    class Mini(StubMini):
+        def goto_target(self, head=None, duration=0.5, **kw):
+            if self.exited:
+                raise RuntimeError("goto_target on a closed ReachyMini")
+            time.sleep(0.1)                                                 # the real call blocks for the move
+            events.append("move")
+
+        def __exit__(self, *exc):
+            events.append("exit")
+            self.exited += 1
+
+    mini = Mini(Media())
+    monkeypatch.setattr(session, "connect", lambda host: ReachyRobot(mini, pose, owns_mini=True))
+    s = open_session("robot", host="stub", viewer_port=free_port())
+    try:
+        out = run_session(s, stop=stop, max_frames=400)                    # max_frames only keeps a bug from hanging
+    finally:
+        s.close()
+    assert len(out["announced"]) == 1 and out["frames"] < 400
+    assert events == ["sentence", "move", "move", "move", "stop_playing", "exit"]
 
 
 def test_unknown_mode_and_missing_arguments():
