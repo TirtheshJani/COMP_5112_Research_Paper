@@ -13,7 +13,7 @@ tags:
 
 # Reachy Jigsaw
 
-Reachy Mini reads the back of a jigsaw piece held over a green card and says where it goes; the page on port 8042 shows the board, the 3D robot and the camera's field of view. It runs the same session as the laptop launcher (`jigsaw-demo`), in simulation when the daemon is simulated.
+Reachy Mini reads the back of a jigsaw piece held over a strongly coloured mat and says where it goes; the page on port 8042 shows the board, the 3D robot and the camera's field of view. It runs the same session as the laptop launcher (`jigsaw-demo`), in simulation when the daemon is simulated.
 
 It is installed from the COMP 5112 repository and is not published on Hugging Face.
 

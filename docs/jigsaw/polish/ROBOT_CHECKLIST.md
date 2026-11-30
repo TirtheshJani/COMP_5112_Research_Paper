@@ -4,14 +4,16 @@ What only TJ can do, in order, with what a pass looks like. The detail behind ea
 
 **Stop rules, at every step.** (1) A wrong row, column or turn stops everything: the frame is saved in `results/findings/`, look at it with Claude, never change a threshold (CLAUDE.md rule 5). (2) A probe that crashes: paste the traceback to Claude before going on. (3) Paper first: if time runs out, Phase 2 step 7 (the capture) must have happened.
 
-**Bring:** the 35 cut cardstock pieces, the green card (about 15 cm square), something plainly red, a tape measure, a phone.
+**Bring:** the 35 cut cardstock pieces, the reading mat (any strongly coloured, matte sheet, at least 15 cm square), something plainly red, a tape measure, a phone.
 
 **Shell (Git Bash, repo root):** `unset SSL_CERT_FILE`. The robot was at `10.0.0.100` on 28 Nov. At 00:35 on 29 Nov it answered ping but not ssh or port 8000: if step 0 fails, power-cycle it and wait two minutes.
+
+**Status at 21:00 on 29 Nov.** Step 0 and the p1 part of step 1 are done (runbook step 1 Outcome). About ten minutes after p1 the robot stopped answering ping, port 8000 and ssh, the second time in a day. If nobody switched it off, that is a demo risk: keep the laptop and the robot on the same router, check step 0 again right before each step that needs it, and note any drop in the step's Outcome. Since then: the reader's "no grid" sentence says "over the coloured mat" instead of "over the green card" (the speech pack is rebuilt), and probe 7 checks the mat (step 1 below). Not done, because they need the robot: the deploy, the benchmark and D1.
 
 ## Phase 2: the robot session (about 3 hours)
 
 0. **Reach it.** `curl -s -m 5 http://10.0.0.100:8000/api/daemon/status`. Pass: JSON with `"state":"running"`.
-1. **Status, colour order, nod** (runbook step 1). `uv run python scripts/probes/p1_status.py --host 10.0.0.100`, then `p2_camera.py --host 10.0.0.100 --seconds 10` holding the red object, then `p4_nod.py --host 10.0.0.100 --move`. Pass: p1 matches 23 Nov; the red channel mean is clearly highest; the head nods once and `results/probes/p4.txt` is not empty.
+1. **Status, colour order, nod** (runbook step 1). `uv run python scripts/probes/p1_status.py --host 10.0.0.100`, then `p2_camera.py --host 10.0.0.100 --seconds 10` holding the red object, then `p4_nod.py --host 10.0.0.100 --move`, then `p7_mat.py --host 10.0.0.100` with the mat filling the view. Pass: p1 matches 23 Nov (done 29 Nov, daemon now 1.15.1); the red channel mean is clearly highest; the head nods once and `results/probes/p4.txt` is not empty; p7 ends `PASS`.
 2. **Live tests** (step 2). `JIGSAW_LIVE=1 JIGSAW_HOST=10.0.0.100 uv run pytest tests/robot_live -o addopts="" -s`. Pass: `4 passed`, and you saw the gestures and heard the tone.
 3. **Settling time** (step 3). `uv run python scripts/probes/p5_motion_media.py --host 10.0.0.100 --move`. Pass: a number on the last line of `results/probes/motion_media.md`; Claude puts it into `SETTLE_S`.
 4. **Focus distance** (step 4). `uv run python scripts/probes/p6_focus.py --host 10.0.0.100 --piece 4 2 --turn 0 --resolution 1280x720`, moving the piece as it asks. Pass: `focus_check.md` names a distance; measure it with the tape and keep to it.
@@ -29,7 +31,7 @@ What only TJ can do, in order, with what a pass looks like. The detail behind ea
     - **D1b, under 0.8 and you insist the real robot starts from the app:** a relay to the laptop; needs a new spec, about half a day. Not recommended before 1 Dec.
     - **D1c, any speed:** Reachy Mini Control starts the app in simulation (on the laptop's simulated daemon) and the live robot part is started with `Start Jigsaw Demo.cmd`. Zero new code. The recommended choice if D1 opens.
 12. **Start from Reachy Mini Control** connected to the robot: Applications, Reachy Jigsaw, Start. Pass: the page opens (or open `http://10.0.0.100:8042/`) with the LIVE ROBOT badge; the conversation app, if it was running, is gone.
-13. **Five pieces** at five different turns over the green card. Record per piece: seconds from holding still to the first word, and correct or not.
+13. **Five pieces** at five different turns over the mat. Record per piece: seconds from holding still to the first word, and correct or not.
 14. **Both starters at once** (P4 Task 2 step 4): with the app running, `uv run jigsaw-demo --host 10.0.0.100 --keep-app`. Write down what it prints; stop it; stop the app in Reachy Mini Control and time the stop (should be under 10 s).
 15. **The gate**, written as DECISIONS entry 39 (the benchmark line, the five timings, the choice):
 

@@ -10,7 +10,7 @@ Run every command from the repo root in Git Bash after `unset SSL_CERT_FILE` (Po
 - [ ] Copy the 60 s clip from Friday (runbook step 8) to the laptop and play it once.
 - [ ] Try the audio fallback once, because its sound call has never run (`scripts/say.py:18`): `uv run python scripts/say.py "Row 2, column 3. Turn it a quarter turn to the left."`
 - [ ] Check that the replay folders read correctly on Friday: `grep -E "r0_c0_a000/|r1_c2_a090/|r3_c4_a180/|r5_c1_a000/|r6_c3_a270/" results/physical.csv | cut -d, -f4,5`. Every line should end in `correct`. If a folder does not, pick another angle of that piece whose five frames are all correct.
-- [ ] Pack the five pieces below, a spare piece (row 3, column 3) and the green card.
+- [ ] Pack the five pieces below, a spare piece (row 3, column 3) and the reading mat.
 
 ## Thirty minutes before
 
@@ -18,7 +18,7 @@ Run every command from the repo root in Git Bash after `unset SSL_CERT_FILE` (Po
 2. Stop the conversation app in the robot's dashboard; it holds the camera and the audio.
 3. `uv run python scripts/run_demo.py --source robot --host <IP> --viewer`
 4. Open http://127.0.0.1:8765 in the laptop's browser and show that screen on the projector. The viewer serves the laptop only (`jigsaw/viewer/server.py:81`).
-5. Lighting: hold the spare piece (row 3, column 3) at `<dist>` over the green card. Expect "Row 3, column 3. ..." with a nod, and a green outline in the viewer. If you hear "Show me the grid side, over the green card." again and again, move out of glare and let the card fill the camera view (anything white behind it counts as paper).
+5. Lighting: hold the spare piece (row 3, column 3) at `<dist>` over the mat. Expect "Row 3, column 3. ..." with a nod, and a green outline in the viewer. If you hear "Show me the grid side, over the coloured mat." again and again, move out of glare and let the mat fill the camera view (anything white behind it counts as paper).
 6. Volume: after that sentence, say "again" from the back of the room; the robot repeats it. This code has no volume setting.
 7. Ctrl+C, then run step 3 again so the board starts empty. The viewer's reset button clears the page only, not the app's board.
 

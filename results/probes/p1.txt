@@ -12,18 +12,18 @@
   "backend_status": {
     "ready": true,
     "motor_control_mode": "enabled",
-    "last_alive": 1795446435.6720672,
+    "last_alive": 1795965366.0460763,
     "control_loop_stats": {
-      "mean_control_loop_frequency": 49.02486524762488,
-      "max_control_loop_interval": 0.028666257858276367,
+      "mean_control_loop_frequency": 49.51981389209781,
+      "max_control_loop_interval": 0.020747900009155273,
       "nb_error": 0,
-      "motor_controller": "ControlLoopStats(period=~20.01ms, read_dt=~1.89 ms, write_dt=~0.08 ms)"
+      "motor_controller": "ControlLoopStats(period=~20.01ms, read_dt=~1.90 ms, write_dt=~0.07 ms)"
     },
     "error": null
   },
   "error": null,
   "wlan_ip": "10.0.0.100",
-  "version": "1.15.0",
+  "version": "1.15.1",
   "hardware_id": "3ce93bd07b69ca28",
   "face_target": {
     "detected": false,

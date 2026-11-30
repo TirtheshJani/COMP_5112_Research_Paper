@@ -14,7 +14,7 @@ Sources: `docs/jigsaw/handoff/HANDOFF_S3.md` ("Still needs the robot"), `HANDOFF
 
 ## Before you start (10 minutes)
 
-Bring: the printed and cut puzzle (35 pieces), the green card (about 15 cm square), something plainly red, a tape measure, a phone for the clip.
+Bring: the printed and cut puzzle (35 pieces), the reading mat (any strongly coloured, matte sheet, at least 15 cm square; probe 7 checks it), something plainly red, a tape measure, a phone for the clip.
 
 1. Robot on, on the same Wi-Fi as the laptop, conversation app stopped.
 2. In the repo, in bash (Claude's shell):
@@ -55,7 +55,14 @@ uv run python scripts/probes/p4_nod.py --host 10.0.0.100 --move
 - See: one small nod, back to neutral.
 - Pass: `results/probes/p4.txt` is no longer empty. Then remove the mark at `reachy.py:182` if no `MoveBusyError` appeared.
 
-Outcome:
+**1d. Reading mat** (added 29 Nov: the mat is not the green card the tests use). Lay the mat so it fills the camera view, nothing in front of it:
+```
+uv run python scripts/probes/p7_mat.py --host 10.0.0.100
+```
+- Pass: the last line starts `PASS` and the exit code is 0: at most 5 percent of the centre looks like paper to the reader (saturation under 70 or brightness under 70, `jigsaw/vision.py`), and the reader finds no paper-like region anywhere in the view. The hue does not matter.
+- FAIL: the line says why. A more strongly coloured or brighter sheet fixes the first kind; for a white wall or table at the edge of the view, move the mat closer to the camera or the background away. Run it again before step 4.
+
+Outcome: 1a done 29 Nov 20:40 by Claude, exit 0. `results/probes/p1.txt` matches 23 Nov except the daemon version (now `1.15.1`, was `1.15.0`) and the timing counters; camera `R1280x720at30fps`, K and D unchanged. About ten minutes later the robot stopped answering ping, port 8000 and ssh (as at 00:35 on 29 Nov), so 1b to 1d were not run.
 
 ## Step 2: live robot tests (5 minutes)
 
@@ -93,7 +100,7 @@ Outcome:
 ```
 uv run python scripts/probes/p6_focus.py --host 10.0.0.100 --piece 4 2 --turn 0 --resolution 1280x720
 ```
-- For each distance in turn (15, 20, 30 and 40 cm, camera to card, measured with the tape), TJ puts piece row 4, column 2 grid side up on the green card at that distance, upright, and presses Enter. The probe logs 20 frames.
+- For each distance in turn (15, 20, 30 and 40 cm, camera to card, measured with the tape), TJ puts piece row 4, column 2 grid side up on the mat at that distance, upright, and presses Enter. The probe logs 20 frames.
 - See: px per cell and the reader's decision per frame.
 - Output: `results/probes/focus_1280x720.csv`, `p6_1280x720.txt` and `focus_check.md` with the recommended distance and resolution (at least 90 percent of frames read).
 - 1920 x 1080: run again with `--resolution 1920x1080` only if the camera can be made to stream it. Nothing found so far lets a remote client switch resolution while streaming (HANDOFF_S3 open question 1). If it cannot, write that in the Outcome and stay at 1280 x 720.
@@ -123,10 +130,10 @@ Outcome:
 ```
 uv run python scripts/run_demo.py --source robot --host 10.0.0.100 --viewer
 ```
-Open the viewer at http://localhost:8765. Present five different pieces one at a time over the green card, at the step 4 distance, each at a different turn.
+Open the viewer at http://localhost:8765. Present five different pieces one at a time over the mat, at the step 4 distance, each at a different turn.
 
 - See and hear: one announcement per piece (row, column and turn sentence) with a nod; the board in the viewer fills in that piece.
-- With fingers over the grid you should hear a reject phrase ("Move your fingers to the edge of the piece."); with the grid hidden, "Show me the grid side, over the green card."
+- With fingers over the grid you should hear a reject phrase ("Move your fingers to the edge of the piece."); with the grid hidden, "Show me the grid side, over the coloured mat."
 - Voice commands: say "again", "next" and "stop" at least three times each across the run. Count how many were understood, out of 10 or more (S4 V8 target: nine of ten).
 - Known behaviour, not a failure: one empty-view frame while you hold a piece makes the robot repeat it (DECISIONS 23).
 - An "ask" answer must not be followed by a shake for the same piece; A4 fixed that (Stable.mark_answered, DECISIONS 29 and 32). If it happens, write it in the Outcome.
@@ -141,7 +148,7 @@ Outcome:
 uv run python scripts/run_physical.py --host 10.0.0.100 --out results/frames_dry --pieces 1,1 2,3 4,5 6,2 7,4
 uv run python scripts/decode_physical.py --frames results/frames_dry --out results/physical_dry.csv --summary results/physical_dry_summary.md --findings results/findings/dry --allow-dirty
 ```
-The robot prompts each piece and angle by voice; every run, and every resumed run, starts by waiting for an empty card.
+The robot prompts each piece and angle by voice; every run, and every resumed run, starts by waiting for an empty mat.
 
 Check:
 - no capture fired before you had turned or swapped the piece;

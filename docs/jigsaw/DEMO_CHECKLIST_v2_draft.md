@@ -17,14 +17,14 @@ Commands run from the repo root in Git Bash after `unset SSL_CERT_FILE`.
 - [ ] Update nothing after the tag `demo-2026-12-01`: no `git pull`, no `uv sync`, no robot, SDK or Windows updates.
 - [ ] Play `<robot clip>` and `<sim clip>` once with sound, through the speakers the room will use.
 - [ ] `Start Jigsaw Demo.cmd --mode sim`, click the page once, and confirm the sentence is heard from where the audience will sit. Check that Windows sends sound to the right output (not the projector's HDMI if it has no speakers).
-- [ ] Pack the five pieces below, the spare (row 3, column 3), the green card, the USB stick with both clips.
+- [ ] Pack the five pieces below, the spare (row 3, column 3), the reading mat, the USB stick with both clips.
 
 ## Thirty minutes before
 
 1. Robot on; wait until `curl -s -m 5 http://<IP>:8000/api/daemon/status` answers.
 2. `<main>`. (No dashboard step: both starters free the app slot.)
 3. The projector shows the page (in Reachy Mini Control, or `http://127.0.0.1:8765` from the launcher). Click the page once so the browser plays sound.
-4. Hold the spare piece at `<dist>` over the green card: sentence, nod, green outline.
+4. Hold the spare piece at `<dist>` over the mat: sentence, nod, green outline.
 5. Press "Reset board" (or R) so the talk starts with an empty board.
 
 Do not run both starters at once. If the second one reports the app slot busy, close the one that is not `<main>`.
