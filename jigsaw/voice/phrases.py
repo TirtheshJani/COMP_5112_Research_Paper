@@ -21,7 +21,7 @@ TURN_ROTATE_DEG: dict[int, int] = {0: 0, 1: 90, 2: 180, 3: -90}
 
 REJECT_DEFAULT = "I cannot read that one. Show me again."
 REJECT_SENTENCE: dict[str, str] = {
-    "no_grid": "Show me the grid side, over the green card.",
+    "no_grid": "Show me the grid side, over the coloured mat.",
     "no_window": "Move your fingers to the edge of the piece.",
 }
 

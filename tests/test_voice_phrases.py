@@ -25,7 +25,7 @@ def test_phrase_read_is_one_based():
 @pytest.mark.parametrize(
     "reason,text",
     [
-        ("no_grid", "Show me the grid side, over the green card."),
+        ("no_grid", "Show me the grid side, over the coloured mat."),
         ("no_window", "Move your fingers to the edge of the piece."),
         ("low_contrast", "I cannot read that one. Show me again."),
         ("no_match", "I cannot read that one. Show me again."),

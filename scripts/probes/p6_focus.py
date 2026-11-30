@@ -11,7 +11,7 @@ stream in this run; the script checks the first frame against it and stops, writ
 differ. How to make the robot stream 1920 x 1080 is still open (UNVERIFIED).
 
 For each distance (15, 20, 30 and 40 cm, camera to card) the operator places piece --piece (row and column
-as printed, one-based) grid side up over the green card at that distance, turned so that the camera sees it
+as printed, one-based) grid side up over the coloured mat at that distance, turned so that the camera sees it
 at --turn (counter-clockwise quarter turns from upright in the camera image, as Read.turn), and presses
 Enter. The script then logs FRAMES new frames, each with the PieceReader decision and the pixels per cell
 from GridRead.H (px_per_cell: mean image length of one cell's two sides at the centre of the read grid). A
@@ -147,7 +147,7 @@ def measure(it: Iterator[Frame], reader: PieceReader, resolution: str, row: int,
     """Prompt for each distance and append one row per frame. 0 when done, 3 after a wrong read."""
     piece = f"R{row + 1} C{col + 1} turn {turn}"
     for dist in DISTANCES_CM:
-        input(f"\nPlace piece {piece} grid side up over the green card, {dist} cm from the camera, so that the "
+        input(f"\nPlace piece {piece} grid side up over the coloured mat, {dist} cm from the camera, so that the "
               f"camera sees it at turn {turn}; press Enter. ")
         next(it)                                         # may show the scene from before the prompt
         for i in range(1, FRAMES + 1):
