@@ -6,11 +6,13 @@ INFO:reachy_mini.media.webrtc_client_gstreamer:Captured webrtcbin: webrtcbin0
 INFO:reachy_mini.media.webrtc_client_gstreamer:Transceiver configured for SENDRECV
 INFO:reachy_mini.media.webrtc_client_gstreamer:Transceiver configured for SENDRECV
 INFO:reachy_mini.media.webrtc_client_gstreamer:Setting up audio send chain...
-INFO:reachy_mini.media.webrtc_client_gstreamer:Found audio sink pad: sink_0, pt=100
+INFO:reachy_mini.media.webrtc_client_gstreamer:Found audio sink pad: sink_1, pt=100
 INFO:reachy_mini.media.webrtc_client_gstreamer:Audio send chain ready (bidirectional audio enabled)
-frame 1: centre median H=46 S=79 V=148  paper fraction 0.048  reader finds paper: True
-frame 2: centre median H=46 S=79 V=146  paper fraction 0.060  reader finds paper: True
-frame 3: centre median H=46 S=79 V=148  paper fraction 0.056  reader finds paper: True
-frame 4: centre median H=46 S=78 V=146  paper fraction 0.055  reader finds paper: True
-frame 5: centre median H=46 S=80 V=146  paper fraction 0.071  reader finds paper: True
-FAIL: 0.071 of the mat looks like paper (limit 0.05); use a more strongly coloured, brighter mat
+frame 1: centre median H=55 S=11 V=138  paper fraction 1.000  reader finds paper: True
+frame 2: centre median H=55 S=11 V=138  paper fraction 1.000  reader finds paper: True
+frame 3: centre median H=55 S=11 V=138  paper fraction 1.000  reader finds paper: True
+frame 4: centre median H=55 S=11 V=138  paper fraction 1.000  reader finds paper: True
+frame 5: centre median H=55 S=11 V=138  paper fraction 1.000  reader finds paper: True
+ERROR:reachy_mini.media.webrtc_client_gstreamer:Error: gst-stream-error-quark: GStreamer encountered a general stream error. (1) net\webrtc\src\webrtcsrc\imp.rs(1735): gstrswebrtc::webrtcsrc::imp::BaseWebRTCSrc::connect_signaller::{{closure}}::{{closure}} (): /GstPipeline:audio_recorder/GstWebRTCSrc:webrtcsrc0:
+Signalling error: Error: send failed because receiver is gone
+FAIL: 1.000 of the mat looks like paper (limit 0.05); use a more strongly coloured, brighter mat
