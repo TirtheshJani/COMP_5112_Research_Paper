@@ -2,7 +2,7 @@
 
     python scripts/probes/p7_mat.py [--host 10.0.0.100] [--frames 5]
 
-Lay the mat so it fills the camera view, with nothing else in front of it. The reader finds the piece as the
+Prop the mat upright 35 to 40 cm in front of the robot so it fills the camera view, nothing in front of it. The reader finds the piece as the
 largest region of low saturation or low brightness (jigsaw/vision.py paper_mask, SAT_MAX and DARK_MAX), so the
 mat's hue does not matter: it must simply not look like paper. For each frame this prints the median hue,
 saturation and brightness of the centre half and the fraction of those pixels the reader would count as paper,

@@ -4,11 +4,13 @@ What only TJ can do, in order, with what a pass looks like. The detail behind ea
 
 **Stop rules, at every step.** (1) A wrong row, column or turn stops everything: the frame is saved in `results/findings/`, look at it with Claude, never change a threshold (CLAUDE.md rule 5). (2) A probe that crashes: paste the traceback to Claude before going on. (3) Paper first: if time runs out, Phase 2 step 7 (the capture) must have happened.
 
-**Bring:** the 35 cut cardstock pieces, the reading mat (any strongly coloured, matte sheet, at least 15 cm square), something plainly red, a tape measure, a phone.
+**Bring:** the 35 cut cardstock pieces, the reading mat (a strongly coloured, matte backdrop that fills the camera view: poster board about 55 x 70 cm in a deep colour, propped upright 35 to 40 cm in front of the robot; not pastel, white, grey or black), something plainly red, a tape measure, a phone.
 
 **Shell (Git Bash, repo root):** `unset SSL_CERT_FILE`. The robot was at `10.0.0.100` on 28 Nov. At 00:35 on 29 Nov it answered ping but not ssh or port 8000: if step 0 fails, power-cycle it and wait two minutes.
 
 **Status at 21:00 on 29 Nov.** Step 0 and the p1 part of step 1 are done (runbook step 1 Outcome). About ten minutes after p1 the robot stopped answering ping, port 8000 and ssh, the second time in a day. If nobody switched it off, that is a demo risk: keep the laptop and the robot on the same router, check step 0 again right before each step that needs it, and note any drop in the step's Outcome. Since then: the reader's "no grid" sentence says "over the coloured mat" instead of "over the green card" (the speech pack is rebuilt), and probe 7 checks the mat (step 1 below). Not done, because they need the robot: the deploy, the benchmark and D1.
+
+**Status at 22:00 on 30 Nov.** Step 0, 1b (frames are BGR) and 1c (nod and shake) passed; see the runbook step 1 Outcome. 1d failed with a pale lime microfibre cloth that covered three quarters of the view, so the mat is poster board, bought 1 Dec. A first try of `jigsaw-demo --mode robot` with the cloth gave one refusal ("I cannot read that one") and no announcement, so no stop rule. TJ found 25 cm blurry: at 25 cm a 3.6 mm cell is about 10 px (fx 667), at 15 cm about 16 px. Step 4 (p6) measures 15, 20, 30 and 40 cm; run it right after 1d passes, before any demo try. Next, in order: 1d with the board, 4, then 6 (five pieces with the launcher); 2 and 3 need no board.
 
 ## Phase 2: the robot session (about 3 hours)
 

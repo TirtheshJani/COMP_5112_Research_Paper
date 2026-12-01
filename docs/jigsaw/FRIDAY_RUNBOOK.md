@@ -14,7 +14,7 @@ Sources: `docs/jigsaw/handoff/HANDOFF_S3.md` ("Still needs the robot"), `HANDOFF
 
 ## Before you start (10 minutes)
 
-Bring: the printed and cut puzzle (35 pieces), the reading mat (any strongly coloured, matte sheet, at least 15 cm square; probe 7 checks it), something plainly red, a tape measure, a phone for the clip.
+Bring: the printed and cut puzzle (35 pieces), the reading mat (a strongly coloured, matte backdrop that fills the camera view: poster board about 55 x 70 cm in a deep colour, propped upright 35 to 40 cm in front of the robot; not pastel, white, grey or black; probe 7 checks it), something plainly red, a tape measure, a phone for the clip.
 
 1. Robot on, on the same Wi-Fi as the laptop, conversation app stopped.
 2. In the repo, in bash (Claude's shell):
@@ -55,7 +55,7 @@ uv run python scripts/probes/p4_nod.py --host 10.0.0.100 --move
 - See: one small nod, back to neutral.
 - Pass: `results/probes/p4.txt` is no longer empty. Then remove the mark at `reachy.py:182` if no `MoveBusyError` appeared.
 
-**1d. Reading mat** (added 29 Nov: the mat is not the green card the tests use). Lay the mat so it fills the camera view, nothing in front of it:
+**1d. Reading mat** (added 29 Nov: the mat is not the green card the tests use). The robot looks straight ahead and pieces are held up in front of it, so the mat is the backdrop behind the piece. Prop it upright 35 to 40 cm in front of the robot so that it fills the camera view (about 58 x 39 cm at 30 cm), nothing in front of it:
 ```
 uv run python scripts/probes/p7_mat.py --host 10.0.0.100
 ```
