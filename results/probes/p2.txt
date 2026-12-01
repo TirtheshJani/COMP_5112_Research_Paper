@@ -1,3 +1,5 @@
+C:\Users\TJ\Documents\GitHub\COMP_5112_Research_Paper\.venv\Lib\site-packages\reachy_mini\reachy_mini.py:170: RuntimeWarning: Reachy Mini SDK and daemon versions do not match: SDK=1.15.0, daemon=1.15.1. Running different versions can create issues. Install matching reachy_mini versions for the SDK and daemon.
+  self.media_manager = self._configure_mediamanager(media_backend, log_level)
 ERROR:reachy_mini.media.audio_control_utils:No Reachy Mini Audio USB device found!
 INFO:reachy_mini.media.webrtc_client_gstreamer:GstWebRTCClient initialized (bidirectional audio support)
 camera: GstWebRTCClient
@@ -12,20 +14,18 @@ INFO:reachy_mini.media.webrtc_client_gstreamer:Captured webrtcbin: webrtcbin0
 INFO:reachy_mini.media.webrtc_client_gstreamer:Transceiver configured for SENDRECV
 INFO:reachy_mini.media.webrtc_client_gstreamer:Transceiver configured for SENDRECV
 INFO:reachy_mini.media.webrtc_client_gstreamer:Setting up audio send chain...
-INFO:reachy_mini.media.webrtc_client_gstreamer:Found audio sink pad: sink_1, pt=100
+INFO:reachy_mini.media.webrtc_client_gstreamer:Found audio sink pad: sink_0, pt=100
 INFO:reachy_mini.media.webrtc_client_gstreamer:Audio send chain ready (bidirectional audio enabled)
-first frame after 1.53 s: (720, 1280, 3) uint8
-saved frame_1795448424_0001.png  channel means (0, 1, 2) = [0.4 0.1 0.1]
-saved frame_1795448424_0016.png  channel means (0, 1, 2) = [ 94.7 107.1 111.4]
-saved frame_1795448425_0031.png  channel means (0, 1, 2) = [ 94.8 107.2 111.6]
-saved frame_1795448425_0046.png  channel means (0, 1, 2) = [ 95.2 107.5 112. ]
-saved frame_1795448426_0061.png  channel means (0, 1, 2) = [ 95.5 107.8 112.3]
-saved frame_1795448427_0076.png  channel means (0, 1, 2) = [ 96.  108.2 112.5]
-saved frame_1795448427_0091.png  channel means (0, 1, 2) = [ 97.  108.7 113.1]
-saved frame_1795448428_0106.png  channel means (0, 1, 2) = [ 97.5 109.2 113.6]
-saved frame_1795448429_0121.png  channel means (0, 1, 2) = [ 97.8 109.7 114.2]
-saved frame_1795448429_0136.png  channel means (0, 1, 2) = [ 98.2 110.  114.6]
-saved frame_1795448430_0151.png  channel means (0, 1, 2) = [ 98.7 109.  113.7]
-saved frame_1795448431_0166.png  channel means (0, 1, 2) = [ 90.1 100.5 103.2]
-saved frame_1795448431_0181.png  channel means (0, 1, 2) = [ 90.1 100.7 103.5]
-194 frames in 10 s (19.4 fps), 13 saved to C:\Users\TJ\Documents\GitHub\COMP_5112_Research_Paper\.worktrees\s3-robot\results\probes
+first frame after 2.11 s: (720, 1280, 3) uint8
+saved frame_1796091828_0001.png  channel means (0, 1, 2) = [ 50.9   6.3 160.1]
+saved frame_1796091829_0016.png  channel means (0, 1, 2) = [ 52.5   5.4 162.7]
+saved frame_1796091829_0031.png  channel means (0, 1, 2) = [ 53.4   5.9 163.4]
+saved frame_1796091830_0046.png  channel means (0, 1, 2) = [ 54.8   6.1 164. ]
+saved frame_1796091831_0061.png  channel means (0, 1, 2) = [ 55.5   6.6 164.3]
+saved frame_1796091832_0076.png  channel means (0, 1, 2) = [ 57.    7.2 165. ]
+saved frame_1796091832_0091.png  channel means (0, 1, 2) = [ 55.8   6.9 163.7]
+saved frame_1796091833_0106.png  channel means (0, 1, 2) = [ 54.7   5.7 163.2]
+saved frame_1796091834_0121.png  channel means (0, 1, 2) = [ 58.    6.3 164.9]
+saved frame_1796091835_0136.png  channel means (0, 1, 2) = [ 63.7   9.2 166. ]
+saved frame_1796091835_0151.png  channel means (0, 1, 2) = [ 62.6   9.6 166.8]
+160 frames in 10 s (16.0 fps), 11 saved to C:\Users\TJ\Documents\GitHub\COMP_5112_Research_Paper\results\probes

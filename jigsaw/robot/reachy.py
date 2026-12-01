@@ -180,7 +180,7 @@ class ReachyRobot(HeadGestures):
                 self._sleep(0.005)
                 continue
             image = prev = image.copy()
-            # UNVERIFIED: BGR channel order (media/webrtc_client_gstreamer.py:170); needs the red-object check in p2.
+            # BGR channel order, checked with a red object on 30 Nov 2026 (results/probes/p2.txt: last channel 160, first 55).
             yield Frame(image, now, self._k_for(K, image.shape[0]), D)
             last_new = last_warn = self._clock()     # the wait for the next frame starts when the caller asks
 

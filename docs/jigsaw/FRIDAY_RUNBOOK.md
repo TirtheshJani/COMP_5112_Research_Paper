@@ -62,7 +62,7 @@ uv run python scripts/probes/p7_mat.py --host 10.0.0.100
 - Pass: the last line starts `PASS` and the exit code is 0: at most 5 percent of the centre looks like paper to the reader (saturation under 70 or brightness under 70, `jigsaw/vision.py`), and the reader finds no paper-like region anywhere in the view. The hue does not matter.
 - FAIL: the line says why. A more strongly coloured or brighter sheet fixes the first kind; for a white wall or table at the edge of the view, move the mat closer to the camera or the background away. Run it again before step 4.
 
-Outcome: 1a done 29 Nov 20:40 by Claude, exit 0. `results/probes/p1.txt` matches 23 Nov except the daemon version (now `1.15.1`, was `1.15.0`) and the timing counters; camera `R1280x720at30fps`, K and D unchanged. About ten minutes later the robot stopped answering ping, port 8000 and ssh (as at 00:35 on 29 Nov), so 1b to 1d were not run.
+Outcome: 1a done 29 Nov 20:40 by Claude, exit 0. `results/probes/p1.txt` matches 23 Nov except the daemon version (now `1.15.1`, was `1.15.0`) and the timing counters; camera `R1280x720at30fps`, K and D unchanged. About ten minutes later the robot stopped answering ping, port 8000 and ssh (as at 00:35 on 29 Nov), so 1b to 1d were not run. 30 Nov: step 0 passed again (`"state":"running"`, no app running). 1b passed, exit 0: 160 frames in 10 s, every saved frame has the last channel highest (about 160, against 55 and 6), so frames are BGR; the two BGR `UNVERIFIED` marks are replaced with this result (`results/probes/p2.txt`).
 
 ## Step 2: live robot tests (5 minutes)
 
