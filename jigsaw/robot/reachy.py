@@ -84,8 +84,8 @@ class HeadGestures:
         self.mini, self.head_pose = mini, head_pose
 
     def _gesture(self, name: str, steps) -> None:
-        # UNVERIFIED: goto_target blocks until the move ends and raises MoveBusyError (reachy_mini.py:724,
-        # io/ws_client.py:324); seen only on the mockup simulator so far.
+        # goto_target waits for the move to end (reachy_mini.py:724): on the real robot on 30 Nov 2026 p4's back-to-back
+        # nod and shake ran with no MoveBusyError (io/ws_client.py:324) and ended at neutral (results/probes/p4.txt).
         for i, (kw, duration) in enumerate(steps):
             try:
                 self.mini.goto_target(head=self.head_pose(**kw, degrees=True), duration=duration)
