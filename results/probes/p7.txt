@@ -1,0 +1,16 @@
+C:\Users\TJ\Documents\GitHub\COMP_5112_Research_Paper\.venv\Lib\site-packages\reachy_mini\reachy_mini.py:170: RuntimeWarning: Reachy Mini SDK and daemon versions do not match: SDK=1.15.0, daemon=1.15.1. Running different versions can create issues. Install matching reachy_mini versions for the SDK and daemon.
+  self.media_manager = self._configure_mediamanager(media_backend, log_level)
+ERROR:reachy_mini.media.audio_control_utils:No Reachy Mini Audio USB device found!
+INFO:reachy_mini.media.webrtc_client_gstreamer:GstWebRTCClient initialized (bidirectional audio support)
+INFO:reachy_mini.media.webrtc_client_gstreamer:Captured webrtcbin: webrtcbin0
+INFO:reachy_mini.media.webrtc_client_gstreamer:Transceiver configured for SENDRECV
+INFO:reachy_mini.media.webrtc_client_gstreamer:Transceiver configured for SENDRECV
+INFO:reachy_mini.media.webrtc_client_gstreamer:Setting up audio send chain...
+INFO:reachy_mini.media.webrtc_client_gstreamer:Found audio sink pad: sink_0, pt=100
+INFO:reachy_mini.media.webrtc_client_gstreamer:Audio send chain ready (bidirectional audio enabled)
+frame 1: centre median H=46 S=79 V=148  paper fraction 0.048  reader finds paper: True
+frame 2: centre median H=46 S=79 V=146  paper fraction 0.060  reader finds paper: True
+frame 3: centre median H=46 S=79 V=148  paper fraction 0.056  reader finds paper: True
+frame 4: centre median H=46 S=78 V=146  paper fraction 0.055  reader finds paper: True
+frame 5: centre median H=46 S=80 V=146  paper fraction 0.071  reader finds paper: True
+FAIL: 0.071 of the mat looks like paper (limit 0.05); use a more strongly coloured, brighter mat
