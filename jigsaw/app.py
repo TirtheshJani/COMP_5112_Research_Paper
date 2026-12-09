@@ -25,7 +25,7 @@ from jigsaw.voice.phrases import TURN_ROTATE_DEG, phrase_read, phrase_reject
 log = logging.getLogger(__name__)
 
 SETTLE_S = 0.5  # UNVERIFIED: placeholder until scripts/probes/p5_motion_media.py writes settling_time_s
-#                 to results/probes/motion_media.md (docs/jigsaw/handoff/DECISIONS.md entry 8)
+#                 to results/probes/motion_media.md (docs/jigsaw/DECISIONS.md entry 8)
 
 
 def grid_corners(grid: GridRead) -> list[list[float]]:

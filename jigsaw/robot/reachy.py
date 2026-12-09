@@ -56,8 +56,8 @@ def resample(pcm: np.ndarray, rate: int, out_rate: int) -> np.ndarray:
     return np.interp(t, np.arange(len(x)), x).astype(np.float32)
 
 
-# UNVERIFIED: the 720p K correction is an orchestrator instruction (docs/jigsaw/handoff/DECISIONS.md entry 7 on
-# main); no probe has measured it. A reading of where it comes from, also unverified: the SDK scales K by the
+# UNVERIFIED: the 720p K correction came from the build instructions (docs/jigsaw/DECISIONS.md entry 7);
+# no probe has measured it. A reading of where it comes from, also unverified: the SDK scales K by the
 # 2592-row sensor height (media/camera_base.py:137-147), while 720p is a centred 3840 x 2160 crop scaled down 3x
 # (2592 / 720 = 3.6, (2592 - 2160) / 2 = 216, 2592 / 2160 = 1.2).
 def correct_k(K: np.ndarray, height: int) -> np.ndarray:

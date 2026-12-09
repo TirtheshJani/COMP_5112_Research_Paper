@@ -2,7 +2,7 @@
 
 Written 23 Nov 2026 against the code at 5cdb036, the tip of `main` (the report's own commits on top of it change only this file and the checklist; worktree `.worktrees/s8-verify`, branch `chore/s8-verify`). It covers everything that runs without the robot. The physical session is on Friday 27 Nov (`docs/jigsaw/FRIDAY_RUNBOOK.md`); its results go in the last section, which is left as an empty structure.
 
-Requirements are from `docs/jigsaw/S8_verification.md` (Spec, Q1 to Q11, and the v2 box). "DECISIONS n" means entry n of `docs/jigsaw/handoff/DECISIONS.md`.
+Requirements are from `docs/jigsaw/S8_verification.md` (Spec, Q1 to Q11, and the v2 box). "DECISIONS n" means entry n of `docs/jigsaw/DECISIONS.md`.
 
 ## Summary
 

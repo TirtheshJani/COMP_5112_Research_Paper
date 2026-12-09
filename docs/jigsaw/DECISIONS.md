@@ -1,4 +1,6 @@
-# Orchestrator decisions (Part A, 23 Nov 2026)
+# Decision log
+
+The decisions taken while the code, the experiments and the robot sessions were built, from 23 Nov 2026 on, in the order they were taken. The entries are kept as they were written, so they use the working names of the time (workstreams S0 to S8 and P0 to P4, handoff notes, the orchestrator, which was the main build session). Those notes are in the git history (for example `git show 6e4f5e1:docs/jigsaw/handoff/HANDOFF_S3.md`). An interface in `CONTRACTS.md` changes only with a new entry here (`docs/DESIGN_RULES.md` rule 1).
 
 Each entry: what was decided, why, and what would reverse it.
 
