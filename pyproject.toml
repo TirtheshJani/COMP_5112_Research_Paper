@@ -29,7 +29,7 @@ addopts = "-q --ignore=tests/robot_live"
 
 [tool.ruff]
 line-length = 160
-extend-exclude = ["presentation"]
+extend-exclude = ["presentation", "paper/final"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I"]

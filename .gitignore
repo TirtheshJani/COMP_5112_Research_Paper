@@ -12,3 +12,10 @@ viewer-ui/dist/
 results/
 reachy_mini-main.zip
 assets/voice/speech_pack.npz
+# LaTeX build files (paper/)
+paper/**/*.aux
+paper/**/*.bbl
+paper/**/*.blg
+paper/**/*.log
+paper/**/*.out
+paper/**/_minted*/
