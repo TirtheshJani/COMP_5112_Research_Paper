@@ -107,7 +107,7 @@ uv run python scripts/probes/p6_focus.py --host 10.0.0.100 --piece 4 2 --turn 0 
 - Output: `results/probes/focus_1280x720.csv`, `p6_1280x720.txt` and `focus_check.md` with the recommended distance and resolution (at least 90 percent of frames read).
 - 1920 x 1080: run again with `--resolution 1920x1080` only if the camera can be made to stream it. Nothing found so far lets a remote client switch resolution while streaming (HANDOFF_S3 open question 1). If it cannot, write that in the Outcome and stay at 1280 x 720.
 - A wrong read stops the probe and saves the frame: apply stop rule 1.
-- Pass: `focus_check.md` names a distance and resolution. Write both into `agents.local.md`, and remove the marks at `p6_focus.py:11` and `:29`.
+- Pass: `focus_check.md` names a distance and resolution. Write both into `docs/jigsaw/ROBOT_NOTES.md`, and remove the marks at `p6_focus.py:11` and `:29`.
 - This step also explains why the 23 Nov live p3 run read nothing: 290 frames, 0 reads, probably too far. HANDOFF_S3 estimates about 8 px per cell at 30 cm.
 
 Outcome:

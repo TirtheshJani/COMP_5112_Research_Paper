@@ -1,6 +1,6 @@
-# agents.local.md: this Reachy Mini (S3, 23 Nov 2026)
+# Robot notes: this Reachy Mini (23 Nov 2026)
 
-Local notes for coding agents, as the reachy-mini SDK's agent guide asks. Each value names the file it comes from.
+What we know about the Reachy Mini used in this project, for anyone who connects to it or reruns the probes. Each value names the file it comes from.
 
 ## Robot and software
 
@@ -10,7 +10,7 @@ Local notes for coding agents, as the reachy-mini SDK's agent guide asks. Each v
 - Connect from code: `jigsaw.robot.reachy.connect("10.0.0.100")`, which calls `ReachyMini(connection_mode="network", host="10.0.0.100")`. Media arrive over WebRTC (`GstWebRTCClient`, results/probes/p2.txt). Whether `reachy-mini.local` resolves on this Windows laptop is not recorded, so pass the IP.
 - Demo starters (P3, 29 Nov): the Reachy Mini app `reachy_jigsaw` (apps/reachy_jigsaw, serves its page on port 8042, started from Reachy Mini Control) and the laptop launcher `jigsaw-demo` / `Start Jigsaw Demo.cmd` (page on 8765). Both open the same `jigsaw.session`.
 - Before connecting: robot on and booted, laptop on the same Wi-Fi, the conversation app stopped in the robot's dashboard.
-- Never call `wake_up()`, `goto_sleep()`, `play_move()`, `play_sound()`, `start_head_tracking()` or `enable_wobbling()` (CLAUDE.md rule 7). Only `jigsaw/robot/reachy.py` calls `goto_target` and `push_audio_sample` (rule 6).
+- Never call `wake_up()`, `goto_sleep()`, `play_move()`, `play_sound()`, `start_head_tracking()` or `enable_wobbling()` (docs/DESIGN_RULES.md rule 7). Only `jigsaw/robot/reachy.py` calls `goto_target` and `push_audio_sample` (rule 6).
 
 ## What each probe showed
 
@@ -18,16 +18,29 @@ Local notes for coding agents, as the reachy-mini SDK's agent guide asks. Each v
 |---|---|---|
 | p1 status | results/probes/p1.txt | Daemon reachable over HTTP. `/api/camera/specs` lists 7 modes; default R1280x720at30fps; R1920x1080at30fps has crop factor 1.115. Sensor K at 3840 x 2592 (fx 2001.8, fy 2003.1, cx 1905.9, cy 1328.3) and 12 distortion coefficients. |
 | p2 camera | results/probes/p2.txt | WebRTC media work from this laptop with no extra GStreamer setup. First frame after 1.53 s, shape (720, 1280, 3) uint8. 194 non-None `get_frame()` results in 10 s (19.4 per s; repeated frames were not checked). K and D readable over the network; K at 720p as the SDK gives it: fx 667.27, fy 556.41, cx 635.29, cy 368.98. No red object was held, so the channel order is not settled. The SDK logged `No Reachy Mini Audio USB device found!` at connect. |
-| p3 live read | results/probes/p3.txt | A live run of 290 frames at 3.7 per s: 204 `reject:no_match`, 86 `reject:no_grid`, no Read (so no wrong Read). The piece and distance used are not recorded. |
-| p4 nod | results/probes/p4.txt | Empty file (0 bytes): no evidence that p4 ran on the robot. It ran on the mockup simulator in the cloud (docs/jigsaw/handoff/HANDOFF_S3_probes.md). |
+| p3 live read | results/probes/p3.txt | A live run of 290 frames at 3.7 per s: 204 `reject:no_match`, 86 `reject:no_grid`, no Read (so no wrong Read). The piece and distance used are not recorded. (This was the 23 Nov run; the file now holds the 1 Dec run on the poster board: 223 frames, 0 accepted.) |
+| p4 nod | results/probes/p4.txt | Empty file (0 bytes): no evidence that p4 ran on the robot. It ran on the mockup simulator in the cloud (recorded in the S3 probes handoff note, which is in the git history: `git show 6e4f5e1:docs/jigsaw/handoff/HANDOFF_S3_probes.md`). |
 | p5 motion and media | not run yet | Written 23 Nov; needs the robot. Writes results/probes/motion_media.md ending with `settling_time_s: <value>`. |
 | p6 focus | not run yet | Written 23 Nov; needs the robot and a printed piece. Writes results/probes/focus_check.md. |
 
 ## Still UNVERIFIED on the robot
 
 - Channel order of `get_frame()` (BGR per the SDK; no red-object reading saved).
-- The 720p K correction in `jigsaw.robot.reachy.correct_k` (fy x 1.2, cy = (3.6 cy - 216) / 3), an orchestrator instruction.
+- The 720p K correction in `jigsaw.robot.reachy.correct_k` (fy x 1.2, cy = (3.6 cy - 216) / 3), taken from the project instructions (docs/jigsaw/DECISIONS.md entry 7), not measured.
 - Gestures: `goto_target` blocking until the move ends, and `MoveBusyError` while another move runs.
 - Audio out (`push_audio_sample` non-blocking, 16 kHz) and audio in (float32 (N, 2) or None, 16 kHz).
 - Whether gestures drop frames or glitch audio, and the settling time after a gesture (p5).
 - Working distance and resolution for reading (p6), and whether a remote client can get 1920 x 1080 at all: the SDK's WebRTC client refuses `set_resolution` while streaming and the daemon has no route to set it.
+
+## Facts about the SDK
+
+Read from `reachy-mini` 1.15.0 on 23 Nov. "(sim)" means a probe ran it against the SDK's own daemon in mockup-simulator mode; "(probe)" means it still needs the robot.
+
+- Python 3.11 or later; `pip install reachy-mini` (on Linux the GStreamer bindings need `libgirepository1.0-dev`; on Windows the wheels include GStreamer).
+- `ReachyMini(connection_mode="network", host="reachy-mini.local")` connects to a remote robot; it is a context manager. Default port 8000. (sim)
+- HTTP API under `/api`: `/api/daemon/status`, `/api/camera/specs`, `/api/state/full`. (sim)
+- `mini.media.get_frame()` returns a BGR `(H, W, 3)` uint8 array or `None` (SDK docstring). (probe: p2)
+- `mini.media.camera.K`, `.D`, `.resolution`; resolutions include 1280 x 720 at 30 and 60 fps, 1920 x 1080 and 2304 x 1296. (probe: p2, whether K and D come through WebRTC)
+- `goto_target(head=create_head_pose(pitch=..., yaw=..., degrees=True), duration=...)` waits for the move to finish. (sim: p4)
+- Media in the simulator needs the GStreamer webrtc plugin; without it the daemon starts but serves no camera. Camera work therefore needs the robot.
+- The daemon owns the camera and audio. Stop the conversation app (`rocky_mini`) before the jigsaw app connects.
