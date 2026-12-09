@@ -50,7 +50,7 @@ Robot test: not run yet. `scripts/run_physical.py` captures frames of the printe
 | `results/` | The committed CSVs, summaries, figures and probe logs behind the paper (everything else in `results/` is ignored) |
 | `data/patterns/` | The strong-form torus and the control tori, with checksums |
 | `print/` | The printable puzzle: picture, grid, answer key, how-to |
-| `paper/` | The final paper in `paper/final/`, and the earlier outline assignment |
+| `paper/` | The final paper in `paper/final/`, and the outline assignment of 23 Nov in `paper/outline-2026-11-23/` |
 | `presentation/` | The animation build and the walkthrough animation used in the 1 Dec talk |
 | `docs/DESIGN_RULES.md` | The rules the code follows (comments cite them by number) |
 | `docs/jigsaw/` | Interfaces, verification report, runbooks, robot notes and the decision log (see its `README.md`) |
