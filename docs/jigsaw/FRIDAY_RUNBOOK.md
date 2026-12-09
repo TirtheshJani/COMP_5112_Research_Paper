@@ -8,7 +8,7 @@ Sources: `docs/jigsaw/handoff/HANDOFF_S3.md` ("Still needs the robot"), `HANDOFF
 
 ## Stop rules (apply at every step)
 
-1. **A wrong read or a wrong announcement stops everything.** That means the robot names the wrong row, column or turn, or a probe or decode reports `wrong`. Save the frame (the scripts write `results/findings/`), stop, and look at it with Claude before going on (CLAUDE.md rule 5). Never change a threshold to make it go away.
+1. **A wrong read or a wrong announcement stops everything.** That means the robot names the wrong row, column or turn, or a probe or decode reports `wrong`. Save the frame (the scripts write `results/findings/`), stop, and look at it with Claude before going on (docs/DESIGN_RULES.md rule 5). Never change a threshold to make it go away.
 2. If the robot moves when no step asked it to, switch it off.
 3. If a step fails twice for the same reason, stop that step, write what happened in its Outcome line and go on only if later steps do not depend on it.
 
@@ -46,7 +46,7 @@ uv run python scripts/probes/p2_camera.py --host 10.0.0.100 --seconds 10
 ```
 - See: per-channel means printed for the frames.
 - Pass: if the frames are BGR, the last channel's mean is clearly the highest. Then remove the `# UNVERIFIED:` marks at `jigsaw/robot/reachy.py:144` and `scripts/probes/p2_camera.py:10`.
-- If the first channel is highest instead, the frames are RGB. Stop: the adapter must convert at `reachy.py` before anything else runs (CLAUDE.md conventions: BGR inside the code).
+- If the first channel is highest instead, the frames are RGB. Stop: the adapter must convert at `reachy.py` before anything else runs (docs/DESIGN_RULES.md, Conventions: BGR inside the code).
 
 **1c. Nod probe again** (`p4.txt` from 23 Nov is empty).
 ```

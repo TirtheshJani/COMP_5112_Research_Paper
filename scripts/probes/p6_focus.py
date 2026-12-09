@@ -15,7 +15,7 @@ as printed, one-based) grid side up over the coloured mat at that distance, turn
 at --turn (counter-clockwise quarter turns from upright in the camera image, as Read.turn), and presses
 Enter. The script then logs FRAMES new frames, each with the PieceReader decision and the pixels per cell
 from GridRead.H (px_per_cell: mean image length of one cell's two sides at the centre of the read grid). A
-Read with the wrong row, column or turn is a finding (CLAUDE.md rule 5): the frame is saved to
+Read with the wrong row, column or turn is a finding (docs/DESIGN_RULES.md rule 5): the frame is saved to
 results/findings/ and the script stops. If only the turn differs, check how the piece was placed first.
 
 Writes results/probes/focus_<resolution>.csv (one row per frame of this run) and rebuilds

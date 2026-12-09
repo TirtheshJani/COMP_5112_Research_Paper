@@ -50,4 +50,4 @@ def test_run_opens_the_right_session_and_always_closes_it(monkeypatch, status, m
 def test_the_app_calls_none_of_the_banned_sdk_methods():
     text = Path(app_main.__file__).read_text(encoding="utf-8")
     for name in ("wake_up(", "goto_sleep(", "play_move(", "play_sound(", "start_head_tracking(", "enable_wobbling(", "goto_target("):
-        assert name not in text, name                                  # CLAUDE.md rules 6 and 7
+        assert name not in text, name                                  # docs/DESIGN_RULES.md rules 6 and 7

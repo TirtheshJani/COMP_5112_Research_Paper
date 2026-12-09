@@ -8,7 +8,7 @@ After this point these interfaces change only through `handoff/CONTRACT_CHANGE_<
 
 ```
 COMP_5112_Research_Paper/
-  CLAUDE.md                         S0
+  docs/DESIGN_RULES.md              the design rules
   pyproject.toml                    S0 (others add dependencies only in their own optional group)
   .github/workflows/ci.yml          S0
   data/patterns/                    S0   four pattern files and SHA256SUMS
@@ -317,7 +317,7 @@ class ReachyRobot(HeadGestures):
     def __init__(self, mini, head_pose, clock=time.monotonic, sleep=time.sleep, owns_mini: bool = True) -> None
 ```
 
-`close()` calls `mini.__exit__` only when `owns_mini` is true. CLAUDE.md rule 6 still holds: `goto_target` and `push_audio_sample` are called only in this module.
+`close()` calls `mini.__exit__` only when `owns_mini` is true. docs/DESIGN_RULES.md rule 6 still holds: `goto_target` and `push_audio_sample` are called only in this module.
 
 ### 6. Packaging
 

@@ -1,6 +1,6 @@
 """One-click start of the demo (P3 spec L1 to L6): find the robot's daemon, free its app slot, pick the mode.
 
-`import jigsaw.launch` needs no reachy_mini (CLAUDE.md rules 2 and 3); it needs the viewer extra (Flask).
+`import jigsaw.launch` needs no reachy_mini (docs/DESIGN_RULES.md rules 2 and 3); it needs the viewer extra (Flask).
 """
 import argparse
 import json

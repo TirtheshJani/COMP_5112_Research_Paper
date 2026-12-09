@@ -9,7 +9,7 @@
 
 On-screen commands (POST /command) always reach the app; in robot mode with voice_in they are merged with the
 voice listener. reachy_mini and faster_whisper are imported inside functions, so `import jigsaw.session` needs
-neither (CLAUDE.md rules 2 and 3).
+neither (docs/DESIGN_RULES.md rules 2 and 3).
 """
 import logging
 import threading

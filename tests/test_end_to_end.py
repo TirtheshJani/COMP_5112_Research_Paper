@@ -9,7 +9,7 @@ jigsaw/voice/phrases.py), and the result is compared with the picture tile at th
 Limits: the check is only self-consistent until S6 confirms the turn wording on real pieces, because the flip model
 below and phrases.py were written from the same reading. Frames are clean (photograph defaults: no tilt, blur,
 noise or finger), so a pass shows the pipeline works on clean input and says nothing about rejecting bad input.
-A wrong read on a strong-form pattern is saved to results/findings/ (CLAUDE.md rule 5) before the test fails.
+A wrong read on a strong-form pattern is saved to results/findings/ (docs/DESIGN_RULES.md rule 5) before the test fails.
 """
 import re
 from pathlib import Path

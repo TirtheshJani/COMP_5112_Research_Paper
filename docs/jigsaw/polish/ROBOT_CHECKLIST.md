@@ -2,7 +2,7 @@
 
 What only TJ can do, in order, with what a pass looks like. The detail behind each step is in `docs/jigsaw/FRIDAY_RUNBOOK.md` (Phase 2) and `docs/jigsaw/polish/DEPLOY_ROBOT.md` (Phase 4). Write each outcome in the runbook's "Outcome:" line or in DECISIONS as named.
 
-**Stop rules, at every step.** (1) A wrong row, column or turn stops everything: the frame is saved in `results/findings/`, look at it with Claude, never change a threshold (CLAUDE.md rule 5). (2) A probe that crashes: paste the traceback to Claude before going on. (3) Paper first: if time runs out, Phase 2 step 7 (the capture) must have happened.
+**Stop rules, at every step.** (1) A wrong row, column or turn stops everything: the frame is saved in `results/findings/`, look at it with Claude, never change a threshold (docs/DESIGN_RULES.md rule 5). (2) A probe that crashes: paste the traceback to Claude before going on. (3) Paper first: if time runs out, Phase 2 step 7 (the capture) must have happened.
 
 **Bring:** the 35 cut cardstock pieces, the reading mat (a strongly coloured, matte backdrop that fills the camera view: poster board about 55 x 70 cm in a deep colour, propped upright 35 to 40 cm in front of the robot; not pastel, white, grey or black), something plainly red, a tape measure, a phone.
 

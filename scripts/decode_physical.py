@@ -7,7 +7,7 @@ Reads every frame saved by run_physical.py, decodes it with reader.PieceReader (
 demo uses) and writes one row per frame in the CONTRACTS section 6 schema. kind is computed against the label:
 at a nominal angle that is a multiple of 90 only that quarter turn is correct; at an odd multiple of 45 either
 adjacent quarter turn is. Then the label check, results/physical_summary.md, and a copy of every wrong frame in
-results/findings/<presentation>/ (CLAUDE.md rule 5). Nothing is excluded automatically.
+results/findings/<presentation>/ (docs/DESIGN_RULES.md rule 5). Nothing is excluded automatically.
 
 Exit code 0, or 1 when the tree has uncommitted changes and --allow-dirty is not given (nothing is written),
 or 2 when any frame was read wrongly (everything is written first).

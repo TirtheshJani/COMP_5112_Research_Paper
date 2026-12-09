@@ -254,7 +254,7 @@ def test_one_row_per_frame_with_the_contract_columns(captured, decoded, dp, tmp_
 
 
 def test_every_wrong_frame_is_a_deliberate_mislabel(decoded):
-    """Hard-stop guard: a wrong row that the operator did not cause would be a wrong read (CLAUDE.md rule 5)."""
+    """Hard-stop guard: a wrong row that the operator did not cause would be a wrong read (docs/DESIGN_RULES.md rule 5)."""
     expected = {}
     for label, shown in SHOWN.items():
         for n in range(5):

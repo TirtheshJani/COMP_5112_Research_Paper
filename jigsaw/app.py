@@ -1,7 +1,7 @@
 """Live loop for the demo (S6 A2 to A6): frame, PieceReader, Stable, then events, speech and a gesture.
 
 One loop in the caller's thread. The robot is reached only through the FrameSource, Gestures and AudioOut
-interfaces (CLAUDE.md rule 6); speech is synthesized with jigsaw.voice.tts, which imports Piper lazily.
+interfaces (docs/DESIGN_RULES.md rule 6); speech is synthesized with jigsaw.voice.tts, which imports Piper lazily.
 
 Frames are dropped, not read, while audio is playing, and until SETTLE_S after the robot has finished
 speaking and moving (A4); speech and gestures block, so a frame that arrives in that time carries an

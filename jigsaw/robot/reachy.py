@@ -2,7 +2,7 @@
 
 connect(host) returns a ReachyRobot that is a FrameSource, Gestures, AudioOut and AudioIn. HeadGestures, its base
 class, is the Gestures part alone, for a simulated daemon with no camera or audio (P1 S11). This is the
-only module that calls goto_target and push_audio_sample (CLAUDE.md rule 6). reachy_mini is imported
+only module that calls goto_target and push_audio_sample (docs/DESIGN_RULES.md rule 6). reachy_mini is imported
 inside connect(), so `import jigsaw.robot.reachy` works without the SDK.
 
 SDK facts used here, from reachy-mini 1.15.0:
