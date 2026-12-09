@@ -1,4 +1,4 @@
-// Viewer events (CONTRACTS v2 section 5, plus CONTRACT_CHANGE_P section 1) and the page state they drive.
+// Viewer events (CONTRACTS v2 section 5, plus CONTRACTS v3 additions section 1) and the page state they drive.
 
 export type Point = [number, number];
 

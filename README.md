@@ -15,7 +15,7 @@ A binary torus is 4-orientable when all of its square windows and their quarter 
   pdflatex -shell-escape 12outline && pdflatex -shell-escape 12outline
   ```
 
-- `docs/jigsaw/VERIFICATION_REPORT.md` traces every simulated number in the paper to a file in `results/` (section Q3).
+- `docs/jigsaw/VERIFICATION_REPORT.md` traces every number in `results/sim_summary.md`, which the paper's simulated results quote, to the committed CSVs (section Q3). It was written on 23 Nov against the outline.
 
 ## Reproduce the results
 
@@ -50,6 +50,7 @@ Robot test: not run yet. `scripts/run_physical.py` captures frames of the printe
 | `results/` | The committed CSVs, summaries, figures and probe logs behind the paper (everything else in `results/` is ignored) |
 | `data/patterns/` | The strong-form torus and the control tori, with checksums |
 | `print/` | The printable puzzle: picture, grid, answer key, how-to |
+| `assets/voice/` | Where the Piper voice files go (not committed; see its `README.md`) |
 | `paper/` | The final paper in `paper/final/`, and the outline assignment of 23 Nov in `paper/outline-2026-11-23/` |
 | `presentation/` | The build files for the slide animation, and the walkthrough animation (HTML and MP4) |
 | `docs/DESIGN_RULES.md` | The rules the code follows (comments cite them by number) |

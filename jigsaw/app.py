@@ -36,7 +36,7 @@ def grid_corners(grid: GridRead) -> list[list[float]]:
 
 
 def frame_event(frame: Frame, d: Decision, grid: GridRead | None) -> dict:
-    """CONTRACTS section 5 frame event, plus "cells": [rows, cols] of the read grid or None (CONTRACT_CHANGE_P)."""
+    """CONTRACTS section 5 frame event, plus "cells": [rows, cols] of the read grid or None (CONTRACTS v3 additions)."""
     corners = rvec = tvec = cells = None
     if grid is not None:
         corners = grid_corners(grid)

@@ -16,7 +16,7 @@ frame source --> vision.read_grid --> decode.decode_grid --> stable filter --> v
 | `../DESIGN_RULES.md` | The rules the code follows, numbered; comments in the code cite them |
 | `CONTRACTS.md` | The frozen interfaces: types, function signatures, CSV columns, viewer events |
 | `DECISIONS.md` | The decision log: each decision, why, and what would reverse it |
-| `VERIFICATION_REPORT.md` | The reproduction of the simulated results and the check of every number in the paper against `results/` |
+| `VERIFICATION_REPORT.md` | The reproduction of the simulated results and the check of `results/sim_summary.md` against the committed CSVs (written 23 Nov, against the outline) |
 | `FRIDAY_RUNBOOK.md` | The steps for the session with the robot and the printed puzzle, with the outcome of each step so far |
 | `ROBOT_CHECKLIST.md` | The short version of the robot session: what a person does, and what a pass looks like |
 | `DEPLOY_ROBOT.md` | How to install the Reachy Mini Control app on the robot |
