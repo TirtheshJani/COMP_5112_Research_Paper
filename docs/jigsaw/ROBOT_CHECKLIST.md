@@ -1,6 +1,6 @@
 # Robot checklist: Phase 2 session and Phase 4 gate (prepared 29 Nov, overnight)
 
-What only TJ can do, in order, with what a pass looks like. The detail behind each step is in `docs/jigsaw/FRIDAY_RUNBOOK.md` (Phase 2) and `docs/jigsaw/polish/DEPLOY_ROBOT.md` (Phase 4). Write each outcome in the runbook's "Outcome:" line or in DECISIONS as named.
+What only TJ can do, in order, with what a pass looks like. The detail behind each step is in `docs/jigsaw/FRIDAY_RUNBOOK.md` (Phase 2) and `docs/jigsaw/DEPLOY_ROBOT.md` (Phase 4). Write each outcome in the runbook's "Outcome:" line or in DECISIONS as named.
 
 **Stop rules, at every step.** (1) A wrong row, column or turn stops everything: the frame is saved in `results/findings/`, look at it with Claude, never change a threshold (docs/DESIGN_RULES.md rule 5). (2) A probe that crashes: paste the traceback to Claude before going on. (3) Paper first: if time runs out, Phase 2 step 7 (the capture) must have happened.
 

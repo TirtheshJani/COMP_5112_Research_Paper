@@ -17,7 +17,7 @@ Reachy Mini reads the back of a jigsaw piece held over a strongly coloured mat a
 
 It is installed from the COMP 5112 repository and is not published on Hugging Face.
 
-Install, after the repository's `jigsaw` package (full steps in `docs/jigsaw/polish/DEPLOY_ROBOT.md`):
+Install, after the repository's `jigsaw` package (full steps in `docs/jigsaw/DEPLOY_ROBOT.md`):
 
 ```bash
 pip install -e "<repo>[viewer]"
