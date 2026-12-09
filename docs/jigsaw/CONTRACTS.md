@@ -1,8 +1,10 @@
 # CONTRACTS.md: frozen interfaces (v2, 23 Nov 2026)
 
-v2 replaces the framed square pieces of v1 with the printed jigsaw: 35 real jigsaw pieces (5 columns x 7 rows) cut from one sheet, picture on the front, one continuous strong-form grid on the back, no frames. S0 and S1 have been built to this version and their tests pass (see `handoff/HANDOFF_S0.md` and `HANDOFF_S1.md`). Everything below exists in code unless marked "to build".
+v2 replaces the framed square pieces of v1 with the printed jigsaw: 35 real jigsaw pieces (5 columns x 7 rows) cut from one sheet, picture on the front, one continuous strong-form grid on the back, no frames. S0 and S1 have been built to this version and their tests pass. Everything below exists in code unless marked "to build" (as of 23 Nov).
 
-After this point these interfaces change only through `handoff/CONTRACT_CHANGE_<ID>.md`.
+After this point these interfaces change only together with an entry in `docs/jigsaw/DECISIONS.md` (`docs/DESIGN_RULES.md` rule 1).
+
+The labels S0 to S8 and P0 to P4 name the parts of the build in which each piece was written; the notes from those parts (`handoff/HANDOFF_*.md`) and their task files (`S*_*.md`) are no longer in the repository and can be read from the git history, for example `git show 6e4f5e1:docs/jigsaw/handoff/HANDOFF_S3.md`.
 
 ## 1. Repository layout and ownership
 
@@ -191,7 +193,7 @@ Checksums are in `data/patterns/SHA256SUMS`; `tests/test_patch.py` checks the di
 
 ## v3 additions (polish, 25 Nov)
 
-Copied from `polish/CONTRACT_CHANGE_P.md` by P1 Task 8. Every item adds something; nothing in sections 1 to 7 above changes.
+Added in the P1 part of the build (the change request is in the git history: `git show 6e4f5e1:docs/jigsaw/polish/CONTRACT_CHANGE_P.md`). Every item adds something; nothing in sections 1 to 7 above changes.
 
 ### 1. Viewer events (CONTRACTS section 5)
 

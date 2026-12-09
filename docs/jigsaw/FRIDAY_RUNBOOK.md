@@ -2,7 +2,7 @@
 
 Everything that needs the robot, the printed puzzle or a person. Part A finished the rest. Steps run in this order, one at a time: Claude says what to do and what to watch, TJ does it, and the outcome goes in the "Outcome" line before the next step starts.
 
-Sources: `docs/jigsaw/handoff/HANDOFF_S3.md` ("Still needs the robot"), `HANDOFF_S4.md` (open questions), `HANDOFF_S6.md` ("HUMAN steps left"), `DECISIONS.md` and `DEMO_CHECKLIST.md`.
+Sources: the S3, S4 and S6 handoff notes ("Still needs the robot", open questions, "HUMAN steps left"), `DECISIONS.md` and `DEMO_CHECKLIST.md`. The handoff notes are no longer in the repository; read them from the git history, for example `git show 6e4f5e1:docs/jigsaw/handoff/HANDOFF_S3.md`. "HANDOFF_S3 open question 3" and similar below point into those notes.
 
 **Total time: about 3 hours**, of which the full capture (step 7b) is about 45 minutes.
 

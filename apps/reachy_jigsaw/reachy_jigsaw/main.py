@@ -1,4 +1,4 @@
-"""Reachy Jigsaw as a Reachy Mini app: the same session the laptop launcher runs (docs/jigsaw/polish)."""
+"""Reachy Jigsaw as a Reachy Mini app: the same session the laptop launcher runs (docs/jigsaw/DEPLOY_ROBOT.md)."""
 import threading
 
 from reachy_mini import ReachyMini, ReachyMiniApp
