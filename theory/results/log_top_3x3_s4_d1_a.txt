@@ -1,0 +1,1 @@
+3x3 s=4 d=1 10x12 RC=120: TIMEOUT in 1502.54s

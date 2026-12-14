@@ -21,7 +21,7 @@ What we know about the Reachy Mini used in this project, for anyone who connects
 | p3 live read | results/probes/p3.txt | A live run of 290 frames at 3.7 per s: 204 `reject:no_match`, 86 `reject:no_grid`, no Read (so no wrong Read). The piece and distance used are not recorded. (This was the 23 Nov run; the file now holds the 1 Dec run on the poster board: 223 frames, 0 accepted.) |
 | p4 nod | results/probes/p4.txt | On 23 Nov the file was empty (p4 had run only on the mockup simulator). On 30 Nov it ran on the robot: nod and shake with no `MoveBusyError`; the file ends `done: nod and shake`. |
 | p7 mat | results/probes/p7.txt | 1 Dec, poster board filling the view: all 5 frames read as paper (paper fraction 1.000, limit 0.05), so the probe failed with `use a more strongly coloured, brighter mat`. |
-| live session | results/robot_live_2026-12-13/ | 13 Dec (daemon 1.16.0, vibrant red matte mat): 405 frames over 136.6 s, 140 grid-extracted, 40 accepted reads, 12 announcements across 11 distinct laser-cut pieces (3 orientations), 3 give-ups, 0 wrong reads. |
+| live session | results/robot_live_2026-12-13/ | 13 Dec (daemon 1.16.0, bright red matte mat): 405 frames over 136.6 s, 140 grid-extracted, 40 accepted reads, 12 announcements across 11 distinct laser-cut pieces (3 orientations), 3 give-ups, 0 wrong reads. |
 | p5 motion and media | not run yet | Written 23 Nov; needs the robot. Writes results/probes/motion_media.md ending with `settling_time_s: <value>`. |
 | p6 focus | not run yet | Written 23 Nov; needs the robot and a printed piece. Writes results/probes/focus_check.md. |
 

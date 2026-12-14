@@ -274,7 +274,7 @@ Documented deviations: `physical.csv` has no `seed` column and ends in `timestam
 
 Additional unverified hardware items:
 
-- Real camera frame behaviour (paper colour under room light, glare, autofocus): tested in the 13 Dec live session over a vibrant red matte backdrop.
+- Real camera frame behaviour (paper colour under room light, glare, autofocus): tested in the 13 Dec live session over a bright red matte backdrop.
 - Voice command recognition accuracy and VAD threshold (0.02): unmeasured in the live session (voice input off).
 - Viewer 3D head pose frame, 70-degree field of view, and piece square offset: cosmetic only.
 - DECISIONS 15 and 16: 1920 x 1080 streaming from a remote client and whether `connect()` moves to neutral.
@@ -371,7 +371,7 @@ Recorded from the live robot session on 13 Dec 2026 (`results/robot_live_2026-12
 
 - Date: 13 Dec 2026 (23:02:36Z to 23:04:53Z, duration 136.6 s)
 - Robot, daemon version, SDK version: Reachy Mini Wireless (`10.0.0.100`), daemon 1.16.0, SDK 1.15.0
-- Resolution and backdrop: 1280 x 720, vibrant red matte backdrop, Glowforge laser-cut 35-piece puzzle
+- Resolution and backdrop: 1280 x 720, bright red matte backdrop, Glowforge laser-cut 35-piece puzzle
 - Decoder: multi-window (`PieceReader` / `decode_grid`) with 3-frame stability filter (`Stable(need=3, miss_limit=15)`)
 
 ### Counts (13 Dec 2026 live session)

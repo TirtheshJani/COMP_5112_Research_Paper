@@ -1,0 +1,137 @@
+ok  interleave_R10C18.txt: 10x18 window 5x5 s=4 claimed distance >= 2, measured 2
+ok  interleave_R10C20.txt: 10x20 window 5x5 s=4 claimed distance >= 2, measured 2
+ok  interleave_R12C16.txt: 12x16 window 5x5 s=4 claimed distance >= 2, measured 2
+ok  interleave_R14C14.txt: 14x14 window 5x5 s=4 claimed distance >= 2, measured 2
+ok  interleave_R14C16.txt: 14x16 window 5x5 s=4 claimed distance >= 2, measured 2
+ok  interleave_R14C20.txt: 14x20 window 5x5 s=4 claimed distance >= 2, measured 2
+ok  interleave_R6C30.txt: 6x30 window 5x5 s=4 claimed distance >= 2, measured 2
+ok  interleave_R6C32.txt: 6x32 window 5x5 s=4 claimed distance >= 2, measured 2
+ok  interleave_R6C34.txt: 6x34 window 5x5 s=4 claimed distance >= 2, measured 2
+ok  interleave_R6C36.txt: 6x36 window 5x5 s=4 claimed distance >= 2, measured 2
+ok  interleave_R6C38.txt: 6x38 window 5x5 s=4 claimed distance >= 2, measured 2
+ok  interleave_R6C40.txt: 6x40 window 5x5 s=4 claimed distance >= 2, measured 2
+ok  interleave_R6C44.txt: 6x44 window 5x5 s=4 claimed distance >= 2, measured 2
+ok  interleave_unrestricted_R14C22.txt: 14x22 window 5x5 s=4 claimed distance >= 2, measured 2
+ok  interleave_unrestricted_R6C48.txt: 6x48 window 5x5 s=4 claimed distance >= 2, measured 2
+ok  u3v3s4d1_R3C10.txt: 3x10 window 3x3 s=4 claimed distance >= 1, measured 1
+ok  u3v3s4d1_R3C11.txt: 3x11 window 3x3 s=4 claimed distance >= 1, measured 1
+ok  u3v3s4d1_R3C12.txt: 3x12 window 3x3 s=4 claimed distance >= 1, measured 1
+ok  u3v3s4d1_R3C13.txt: 3x13 window 3x3 s=4 claimed distance >= 1, measured 1
+ok  u3v3s4d1_R3C14.txt: 3x14 window 3x3 s=4 claimed distance >= 1, measured 1
+ok  u3v3s4d1_R3C15.txt: 3x15 window 3x3 s=4 claimed distance >= 1, measured 1
+ok  u3v3s4d1_R3C16.txt: 3x16 window 3x3 s=4 claimed distance >= 1, measured 1
+ok  u3v3s4d1_R3C17.txt: 3x17 window 3x3 s=4 claimed distance >= 1, measured 1
+ok  u3v3s4d1_R3C18.txt: 3x18 window 3x3 s=4 claimed distance >= 1, measured 1
+ok  u3v3s4d1_R3C19.txt: 3x19 window 3x3 s=4 claimed distance >= 1, measured 1
+ok  u3v3s4d1_R3C20.txt: 3x20 window 3x3 s=4 claimed distance >= 1, measured 1
+ok  u3v3s4d1_R3C21.txt: 3x21 window 3x3 s=4 claimed distance >= 1, measured 1
+ok  u3v3s4d1_R3C22.txt: 3x22 window 3x3 s=4 claimed distance >= 1, measured 1
+ok  u3v3s4d1_R3C23.txt: 3x23 window 3x3 s=4 claimed distance >= 1, measured 1
+ok  u3v3s4d1_R3C24.txt: 3x24 window 3x3 s=4 claimed distance >= 1, measured 1
+ok  u3v3s4d1_R3C25.txt: 3x25 window 3x3 s=4 claimed distance >= 1, measured 1
+ok  u3v3s4d1_R3C26.txt: 3x26 window 3x3 s=4 claimed distance >= 1, measured 1
+ok  u3v3s4d1_R3C27.txt: 3x27 window 3x3 s=4 claimed distance >= 1, measured 1
+ok  u3v3s4d1_R3C3.txt: 3x3 window 3x3 s=4 claimed distance >= 1, measured 2
+ok  u3v3s4d1_R3C4.txt: 3x4 window 3x3 s=4 claimed distance >= 1, measured 1
+ok  u3v3s4d1_R3C5.txt: 3x5 window 3x3 s=4 claimed distance >= 1, measured 1
+ok  u3v3s4d1_R3C6.txt: 3x6 window 3x3 s=4 claimed distance >= 1, measured 1
+ok  u3v3s4d1_R3C7.txt: 3x7 window 3x3 s=4 claimed distance >= 1, measured 1
+ok  u3v3s4d1_R3C8.txt: 3x8 window 3x3 s=4 claimed distance >= 1, measured 1
+ok  u3v3s4d1_R3C9.txt: 3x9 window 3x3 s=4 claimed distance >= 1, measured 1
+ok  u3v3s4d1_R4C10.txt: 4x10 window 3x3 s=4 claimed distance >= 1, measured 1
+ok  u3v3s4d1_R4C11.txt: 4x11 window 3x3 s=4 claimed distance >= 1, measured 1
+ok  u3v3s4d1_R4C12.txt: 4x12 window 3x3 s=4 claimed distance >= 1, measured 1
+ok  u3v3s4d1_R4C13.txt: 4x13 window 3x3 s=4 claimed distance >= 1, measured 1
+ok  u3v3s4d1_R4C14.txt: 4x14 window 3x3 s=4 claimed distance >= 1, measured 1
+ok  u3v3s4d1_R4C15.txt: 4x15 window 3x3 s=4 claimed distance >= 1, measured 1
+ok  u3v3s4d1_R4C16.txt: 4x16 window 3x3 s=4 claimed distance >= 1, measured 1
+ok  u3v3s4d1_R4C17.txt: 4x17 window 3x3 s=4 claimed distance >= 1, measured 1
+ok  u3v3s4d1_R4C18.txt: 4x18 window 3x3 s=4 claimed distance >= 1, measured 1
+ok  u3v3s4d1_R4C19.txt: 4x19 window 3x3 s=4 claimed distance >= 1, measured 1
+ok  u3v3s4d1_R4C20.txt: 4x20 window 3x3 s=4 claimed distance >= 1, measured 1
+ok  u3v3s4d1_R4C21.txt: 4x21 window 3x3 s=4 claimed distance >= 1, measured 1
+ok  u3v3s4d1_R4C4.txt: 4x4 window 3x3 s=4 claimed distance >= 1, measured 1
+ok  u3v3s4d1_R4C5.txt: 4x5 window 3x3 s=4 claimed distance >= 1, measured 1
+ok  u3v3s4d1_R4C6.txt: 4x6 window 3x3 s=4 claimed distance >= 1, measured 1
+ok  u3v3s4d1_R4C7.txt: 4x7 window 3x3 s=4 claimed distance >= 1, measured 1
+ok  u3v3s4d1_R4C8.txt: 4x8 window 3x3 s=4 claimed distance >= 1, measured 1
+ok  u3v3s4d1_R4C9.txt: 4x9 window 3x3 s=4 claimed distance >= 1, measured 1
+ok  u3v3s4d1_R5C10.txt: 5x10 window 3x3 s=4 claimed distance >= 1, measured 1
+ok  u3v3s4d1_R5C11.txt: 5x11 window 3x3 s=4 claimed distance >= 1, measured 1
+ok  u3v3s4d1_R5C12.txt: 5x12 window 3x3 s=4 claimed distance >= 1, measured 1
+ok  u3v3s4d1_R5C13.txt: 5x13 window 3x3 s=4 claimed distance >= 1, measured 1
+ok  u3v3s4d1_R5C14.txt: 5x14 window 3x3 s=4 claimed distance >= 1, measured 1
+ok  u3v3s4d1_R5C15.txt: 5x15 window 3x3 s=4 claimed distance >= 1, measured 1
+ok  u3v3s4d1_R5C16.txt: 5x16 window 3x3 s=4 claimed distance >= 1, measured 1
+ok  u3v3s4d1_R5C17.txt: 5x17 window 3x3 s=4 claimed distance >= 1, measured 1
+ok  u3v3s4d1_R5C5.txt: 5x5 window 3x3 s=4 claimed distance >= 1, measured 1
+ok  u3v3s4d1_R5C6.txt: 5x6 window 3x3 s=4 claimed distance >= 1, measured 1
+ok  u3v3s4d1_R5C7.txt: 5x7 window 3x3 s=4 claimed distance >= 1, measured 1
+ok  u3v3s4d1_R5C8.txt: 5x8 window 3x3 s=4 claimed distance >= 1, measured 1
+ok  u3v3s4d1_R5C9.txt: 5x9 window 3x3 s=4 claimed distance >= 1, measured 1
+ok  u3v3s4d1_R6C10.txt: 6x10 window 3x3 s=4 claimed distance >= 1, measured 1
+ok  u3v3s4d1_R6C11.txt: 6x11 window 3x3 s=4 claimed distance >= 1, measured 1
+ok  u3v3s4d1_R6C12.txt: 6x12 window 3x3 s=4 claimed distance >= 1, measured 1
+ok  u3v3s4d1_R6C13.txt: 6x13 window 3x3 s=4 claimed distance >= 1, measured 1
+ok  u3v3s4d1_R6C14.txt: 6x14 window 3x3 s=4 claimed distance >= 1, measured 1
+ok  u3v3s4d1_R6C6.txt: 6x6 window 3x3 s=4 claimed distance >= 1, measured 1
+ok  u3v3s4d1_R6C7.txt: 6x7 window 3x3 s=4 claimed distance >= 1, measured 1
+ok  u3v3s4d1_R6C8.txt: 6x8 window 3x3 s=4 claimed distance >= 1, measured 1
+ok  u3v3s4d1_R6C9.txt: 6x9 window 3x3 s=4 claimed distance >= 1, measured 1
+ok  u3v3s4d1_R7C10.txt: 7x10 window 3x3 s=4 claimed distance >= 1, measured 1
+ok  u3v3s4d1_R7C11.txt: 7x11 window 3x3 s=4 claimed distance >= 1, measured 1
+ok  u3v3s4d1_R7C7.txt: 7x7 window 3x3 s=4 claimed distance >= 1, measured 1
+ok  u3v3s4d1_R7C8.txt: 7x8 window 3x3 s=4 claimed distance >= 1, measured 1
+ok  u3v3s4d1_R7C9.txt: 7x9 window 3x3 s=4 claimed distance >= 1, measured 1
+ok  u3v3s4d1_R8C10.txt: 8x10 window 3x3 s=4 claimed distance >= 1, measured 1
+ok  u3v3s4d1_R8C8.txt: 8x8 window 3x3 s=4 claimed distance >= 1, measured 1
+ok  u3v3s4d1_R8C9.txt: 8x9 window 3x3 s=4 claimed distance >= 1, measured 1
+ok  u3v3s4d1_R9C9.txt: 9x9 window 3x3 s=4 claimed distance >= 1, measured 1
+ok  u3v3s4d2_R2C3.txt: 2x3 window 3x3 s=4 claimed distance >= 2, measured 2
+ok  u3v3s4d2_R3C12.txt: 3x12 window 3x3 s=4 claimed distance >= 2, measured 2
+ok  u3v3s4d2_R3C3.txt: 3x3 window 3x3 s=4 claimed distance >= 2, measured 2
+ok  u3v3s4d2_R3C4.txt: 3x4 window 3x3 s=4 claimed distance >= 2, measured 2
+ok  u3v3s4d2_R3C5.txt: 3x5 window 3x3 s=4 claimed distance >= 2, measured 2
+ok  u3v3s4d2_R3C6.txt: 3x6 window 3x3 s=4 claimed distance >= 2, measured 2
+ok  u3v3s4d2_R3C9.txt: 3x9 window 3x3 s=4 claimed distance >= 2, measured 2
+ok  u3v3s4d2_R6C6.txt: 6x6 window 3x3 s=4 claimed distance >= 2, measured 2
+ok  u3v3s4d2_R6C6_camera.txt: 6x6 window 3x3 s=4 claimed distance >= 2, measured 2
+ok  u4s4d1_R32C32_seed0.npz: 32x32 window 4x4 s=4 claimed distance >= 1, measured 1 (fast check, 3 means >= 3)
+ok  u4s4d1_R32C32_seed1.npz: 32x32 window 4x4 s=4 claimed distance >= 1, measured 1 (fast check, 3 means >= 3)
+ok  u4s4d1_R48C48_seed0.npz: 48x48 window 4x4 s=4 claimed distance >= 1, measured 1 (fast check, 3 means >= 3)
+ok  u4s4d1_R48C48_seed1.npz: 48x48 window 4x4 s=4 claimed distance >= 1, measured 1 (fast check, 3 means >= 3)
+ok  u4s4d1_R48C48_seed2.npz: 48x48 window 4x4 s=4 claimed distance >= 1, measured 1 (fast check, 3 means >= 3)
+ok  u4s4d1_R48C48_seed3.npz: 48x48 window 4x4 s=4 claimed distance >= 1, measured 1 (fast check, 3 means >= 3)
+ok  u4s4d1_R48C48_seed4.npz: 48x48 window 4x4 s=4 claimed distance >= 1, measured 1 (fast check, 3 means >= 3)
+ok  u4s4d1_R56C56_seed0.npz: 56x56 window 4x4 s=4 claimed distance >= 1, measured 1 (fast check, 3 means >= 3)
+ok  u4s4d1_R56C56_seed1.npz: 56x56 window 4x4 s=4 claimed distance >= 1, measured 1 (fast check, 3 means >= 3)
+ok  u4s4d1_R56C56_seed2.npz: 56x56 window 4x4 s=4 claimed distance >= 1, measured 1 (fast check, 3 means >= 3)
+ok  u4s4d1_R56C56_seed3.npz: 56x56 window 4x4 s=4 claimed distance >= 1, measured 1 (fast check, 3 means >= 3)
+ok  u4s4d1_R56C56_seed4.npz: 56x56 window 4x4 s=4 claimed distance >= 1, measured 1 (fast check, 3 means >= 3)
+ok  u4s4d1_R64C64_seed0.npz: 64x64 window 4x4 s=4 claimed distance >= 1, measured 1 (fast check, 3 means >= 3)
+ok  u4s4d1_R64C64_seed2.npz: 64x64 window 4x4 s=4 claimed distance >= 1, measured 1 (fast check, 3 means >= 3)
+ok  u4s4d1_R64C64_seed3.npz: 64x64 window 4x4 s=4 claimed distance >= 1, measured 1 (fast check, 3 means >= 3)
+ok  u4s4d2_R16C16_seed0.npz: 16x16 window 4x4 s=4 claimed distance >= 2, measured 2
+ok  u4s4d2_R16C16_seed1.npz: 16x16 window 4x4 s=4 claimed distance >= 2, measured 2
+ok  u4s4d2_R18C18_seed0.npz: 18x18 window 4x4 s=4 claimed distance >= 2, measured 2
+ok  u4s4d2_R18C18_seed1.npz: 18x18 window 4x4 s=4 claimed distance >= 2, measured 2
+ok  u4s4d2_R18C18_seed2.npz: 18x18 window 4x4 s=4 claimed distance >= 2, measured 2
+ok  u4s4d2_R18C18_seed3.npz: 18x18 window 4x4 s=4 claimed distance >= 2, measured 2
+ok  u4s4d2_R18C18_seed4.npz: 18x18 window 4x4 s=4 claimed distance >= 2, measured 2
+ok  u4s4d2_R20C20_seed0.npz: 20x20 window 4x4 s=4 claimed distance >= 2, measured 2
+ok  u4s4d2_R20C20_seed1.npz: 20x20 window 4x4 s=4 claimed distance >= 2, measured 2
+ok  u4s4d2_R20C20_seed2.npz: 20x20 window 4x4 s=4 claimed distance >= 2, measured 2
+ok  u4s4d2_R21C21_seed0.npz: 21x21 window 4x4 s=4 claimed distance >= 2, measured 2
+ok  u5s4d1_R1024C1024_seed0.npz: 1024x1024 window 5x5 s=4 claimed distance >= 1, measured 1 (fast check, 3 means >= 3)
+ok  u5s4d1_R1152C1152_seed0.npz: 1152x1152 window 5x5 s=4 claimed distance >= 1, measured 1 (fast check, 3 means >= 3)
+ok  u5s4d1_R256C256_seed0.npz: 256x256 window 5x5 s=4 claimed distance >= 1, measured 1 (fast check, 3 means >= 3)
+ok  u5s4d1_R512C512_seed0.npz: 512x512 window 5x5 s=4 claimed distance >= 1, measured 1 (fast check, 3 means >= 3)
+ok  u5s4d2_R128C128_seed0.npz: 128x128 window 5x5 s=4 claimed distance >= 2, measured 2 (fast check, 3 means >= 3)
+ok  u5s4d2_R128C128_seed1.npz: 128x128 window 5x5 s=4 claimed distance >= 2, measured 2 (fast check, 3 means >= 3)
+ok  u5s4d2_R256C256_seed0.npz: 256x256 window 5x5 s=4 claimed distance >= 2, measured 2 (fast check, 3 means >= 3)
+ok  u5s4d2_R256C256_seed1.npz: 256x256 window 5x5 s=4 claimed distance >= 2, measured 2 (fast check, 3 means >= 3)
+ok  xor_R1C6.txt: 1x6 window 5x5 s=4 claimed distance >= 5, measured 5
+ok  xor_R4C6.txt: 4x6 window 5x5 s=4 claimed distance >= 5, measured 5
+ok  xor_R5C6.txt: 5x6 window 5x5 s=4 claimed distance >= 5, measured 5
+ok  xor_R6C6.txt: 6x6 window 5x5 s=4 claimed distance >= 5, measured 5
+0 failures

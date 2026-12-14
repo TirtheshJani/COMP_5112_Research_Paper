@@ -5,11 +5,11 @@ __pycache__/
 .pytest_cache/
 .hypothesis/
 .ruff_cache/
-results/frames/
+/results/frames/
 node_modules/
 viewer-ui/dist/
 *.onnx
-results/
+/results/
 reachy_mini-main.zip
 assets/voice/speech_pack.npz
 # LaTeX build files (paper/)

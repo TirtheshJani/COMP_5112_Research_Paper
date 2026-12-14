@@ -1,0 +1,1 @@
+5x5 s=4 d=2 256x256 seed=0: E=8 flips=20000000 913.0s mindist=

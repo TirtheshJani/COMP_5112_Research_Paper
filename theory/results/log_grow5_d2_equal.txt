@@ -1,0 +1,2 @@
+5x5 s=4 d=2 288x288 seed=0: E=32 flips=30000000 1689.2s mindist=
+5x5 s=4 d=2 272x272 seed=0: E=20 flips=30000000 1549.9s mindist=
