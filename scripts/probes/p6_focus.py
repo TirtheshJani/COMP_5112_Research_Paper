@@ -163,7 +163,7 @@ def measure(it: Iterator[Frame], reader: PieceReader, resolution: str, row: int,
                 FINDINGS.mkdir(parents=True, exist_ok=True)
                 path = FINDINGS / f"focus_{resolution}_{dist}cm_{i:02d}.png"
                 cv2.imwrite(str(path), image)
-                print(f"FINDING: piece {piece} read as {label(d)}; frame saved to {path}. Stopping (CLAUDE.md rule 5).")
+                print(f"FINDING: piece {piece} read as {label(d)}; frame saved to {path}. Stopping (docs/DESIGN_RULES.md rule 5).")
                 return 3
     return 0
 

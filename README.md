@@ -31,7 +31,7 @@ uv run python scripts/reproduce_all.py
 
 The simulations alone: `scripts/run_sim_puzzle.py` (rendered puzzle) and `scripts/run_sim_dense.py` (dense tori) write `results/sim_puzzle.csv` and `results/sim_dense.csv`, and `scripts/make_figures.py` writes the figures and `results/sim_summary.md`. Both simulation scripts require `--seed` and refuse to run on a tree with uncommitted changes unless `--allow-dirty` is passed.
 
-Robot test: not run yet. `scripts/run_physical.py` captures frames of the printed pieces and `scripts/decode_physical.py` decodes them; the protocol is in `docs/jigsaw/FRIDAY_RUNBOOK.md`.
+Robot tests: a recorded live session with the Glowforge laser-cut pieces over a vibrant red matte mat (`results/robot_live_2026-12-13/`) logged 405 processed frames, 140 grid-extracted frames, 40 accepted reads, and 12 spoken announcements across 11 unique pieces (3 orientations) with 0 wrong reads. The scripted 1,400-frame capture (`scripts/run_physical.py` and `scripts/decode_physical.py`) follows the protocol in `docs/jigsaw/FRIDAY_RUNBOOK.md`.
 
 ## Run the demo
 

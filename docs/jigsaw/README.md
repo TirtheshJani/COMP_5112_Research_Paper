@@ -23,5 +23,3 @@ frame source --> vision.read_grid --> decode.decode_grid --> stable filter --> v
 | `DEMO_CHECKLIST.md` | The checklist for a live demo |
 | `ROBOT_NOTES.md` | What is known about this Reachy Mini and its SDK, with the file each fact comes from |
 | `reference/jigsaw_proto.zip` | The first prototype (framed square pieces), kept for history |
-
-Older planning notes, task specs and session notes were removed from the repository on 8 Dec 2026. Documents that cite them by name (for example `HANDOFF_S3` or `S8_verification.md`) can be read from the git history, for example `git show 6e4f5e1:docs/jigsaw/handoff/HANDOFF_S3.md`.

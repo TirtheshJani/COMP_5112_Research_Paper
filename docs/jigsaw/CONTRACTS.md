@@ -4,7 +4,7 @@ v2 replaces the framed square pieces of v1 with the printed jigsaw: 35 real jigs
 
 After this point these interfaces change only together with an entry in `docs/jigsaw/DECISIONS.md` (`docs/DESIGN_RULES.md` rule 1).
 
-The labels S0 to S8 and P0 to P4 name the parts of the build in which each piece was written; the notes from those parts (`handoff/HANDOFF_*.md`) and their task files (`S*_*.md`) are no longer in the repository and can be read from the git history, for example `git show 6e4f5e1:docs/jigsaw/handoff/HANDOFF_S3.md`.
+The labels S0 to S8 and P0 to P4 name the stages of the build in which each module was written.
 
 ## 1. Repository layout and ownership
 
@@ -29,7 +29,7 @@ COMP_5112_Research_Paper/
     viewer/                         S7   to build: server.py events.py static/
   viewer-ui/                        S7   to build: React 19 + TypeScript + Vite + three
   scripts/probes/                   S3   p1_status.py p2_camera.py p3_live_read.py p4_nod.py (written)
-  scripts/                          make_print.py make_picture.py; each workstream adds only its own
+  scripts/                          make_print.py make_picture.py and experiment scripts
   tests/                            one file per module, owned with the module
   results/                          written by scripts, never by hand
   docs/jigsaw/                      these documents

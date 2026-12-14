@@ -60,7 +60,7 @@ PY=/venvs/apps_venv/bin/python
    ```bash
    $SSH "$PIP install -e '/home/pollen/reachy_jigsaw_src[viewer]'"
    ```
-   Expect `Successfully installed` with `jigsaw-0.2.0`, `flask-3...` and possibly `werkzeug`, `itsdangerous`, `blinker`. **If the line also names `numpy` or `opencv-python`, the environment differs from what was checked: run step 10 and tell Claude.**
+   Expect `Successfully installed` with `jigsaw-0.2.0`, `flask-3...` and possibly `werkzeug`, `itsdangerous`, `blinker`. **If the line also names `numpy` or `opencv-python`, the environment differs from what was checked: run step 10 and inspect the environment before proceeding.**
 
 6. **Install the app without dependencies.**
    ```bash

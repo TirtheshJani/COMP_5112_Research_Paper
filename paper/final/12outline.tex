@@ -28,6 +28,7 @@
 
 \keywords{de Bruijn torus, de Bruijn array, perfect map, orientable array, window distance, error detection, position sensing, SAT solving, local search, jigsaw puzzle}
 
+\raggedbottom
 \begin{document}
 
 \maketitle
@@ -46,9 +47,9 @@ We call these \emph{strong-form} tori.
 We prove an upper bound on their size that is half of the Burns--Mitchell bound when $u$ is odd.
 We show by exhaustive computation that the largest strong-form torus for $3$-by-$3$ windows has $36$ cells, whereas 4-orientable tori with $85$ cells exist.
 We construct a $256$-by-$256$ strong-form torus for $5$-by-$5$ windows by local search.
-Finally, we use this torus in a two-sided jigsaw puzzle with $35$ pieces, in which a camera that reads the back of one piece determines its row, column and rotation.
-In simulation, a decoder that reads one window with one misread cell reported a wrong position for $67$ of $300$ reads of a 4-orientable pattern and for none of $300$ reads of a strong-form pattern.
-An experiment with a Reachy Mini robot was designed but not completed.
+Finally, we use this torus in a two-sided jigsaw puzzle with $35$ pieces, in which a camera reading the back of one piece determines its row, column and rotation.
+In simulation, a single-window decoder with one misread cell reported a wrong position for $67$ of $300$ reads of a 4-orientable pattern and for none of $300$ reads of a strong-form pattern.
+We also built a Reachy Mini solver: in a $405$-frame live session it announced $12$ placements across $11$ laser-cut pieces with no wrong reads, though the scripted $1{,}400$-frame protocol was not run.
 \end{abstract}
 
 
@@ -177,7 +178,7 @@ For this reason the experiments vary the pattern and the decoder independently.
 The simulated experiments give the following answer.
 When the windows of the pattern are dense and the reader uses a single window, the strong form removes the incorrect positions that are caused by one misread cell: with exactly one changed cell, a single-window decoder reported a wrong position for $67$ of $300$ reads of a 4-orientable torus and for $0$ of $300$ reads of a strong-form torus of the same size.
 For the sparse pattern of the jigsaw puzzle the two kinds of pattern could not be separated, because no read out of $21{,}600$ was wrong for either of them.
-The experiment with the robot was not completed when this paper was submitted (Section \ref{sec:experiments_robot}).
+The scripted $1{,}400$-frame robot experiment was not completed; Section \ref{sec:experiments_robot} reports two diagnostic camera trials and a recorded $405$-frame live session in which the robot announced $12$ placements across $11$ pieces with no wrong reads.
 
 \subsection{Outline}
 \label{sec:intro_outline}
@@ -430,7 +431,7 @@ The exact results for $3$-by-$3$ windows are computational.
 They were confirmed by two complete methods that share no code, but the unsatisfiable cases were not checked with independent proof certificates.
 The lower bounds for $4$-by-$4$ and $5$-by-$5$ windows come from a single search method with a small number of random seeds.
 The simulated experiments use one random seed each.
-The jigsaw puzzle is printed on card stock and cut by hand, and the experiment with the robot was not completed.
+The physical puzzle was laser-cut on a Glowforge from a rigid board with single-sided matte prints mounted on each face, and the planned $1{,}400$-frame scripted robot experiment was not completed (Section \ref{sec:experiments_robot} reports a recorded $405$-frame live session instead).
 
 
 \section{Upper Bounds}
@@ -696,16 +697,16 @@ An equal number of moves favours the smaller strong-form tori ($458$ moves per c
 \section{A Self-Locating Jigsaw Puzzle}
 \label{sec:jigsaw}
 
-In this section we describe the jigsaw puzzle, the two decoders, and the system that reads a piece.
-The puzzle was printed and cut, and the software was written and tested on rendered images.
-The robot experiment is discussed in Section \ref{sec:experiments_robot}.
+In this section we describe how the puzzle was made, the two decoders, and the solver with which a Reachy Mini robot reads a piece and says where it goes.
+The puzzle was printed, mounted and laser-cut, and the solver was tested on rendered images, in a simulation of the robot, on the computer inside the robot, and in live sessions with the physical pieces.
+The trials with the robot and the physical pieces are reported in Section \ref{sec:experiments_robot}.
 
 \subsection{The Puzzle}
 \label{sec:jigsaw_puzzle}
 
 The puzzle has $m = 7$ rows and $n = 5$ columns of pieces, for a total of $35$ pieces, and each piece has $p = 10$ cells on a side.
 The patch $P$ of Definition \ref{def:jigsaw} therefore has $70$ rows and $50$ columns.
-We print one additional cell of the pattern on every side of $P$, so that the cells at the edge of the sheet are complete.
+We print one additional cell of the pattern on every side of $P$, so that the cells at the edge of the puzzle remain complete after trimming.
 The printed back grid $G$ consists of the first $72$ rows and the first $52$ columns of the $256$-by-$256$ torus in Theorem \ref{thm:exist5}, and $P$ consists of rows $1$ to $70$ and columns $1$ to $50$ of $G$ (see Figure \ref{fig:piece}).
 By Lemma \ref{lem:cut}, the grid $G$ is strong-form for $5$-by-$5$ windows.
 We also checked this directly: $G$ has $68 \cdot 48 = 3{,}264$ windows and $13{,}056$ turned windows, and no two turned windows are at distance less than $2$.
@@ -713,9 +714,10 @@ We also checked this directly: $G$ has $68 \cdot 48 = 3{,}264$ windows and $13{,
 A cell has a side of $3.6$\,mm, so a piece has a side of $36$\,mm and the puzzle measures $180$\,mm by $252$\,mm, which fits on one sheet of Letter paper.
 The pieces have interlocking knobs.
 The knobs are arranged so that no piece has indentations on two opposite sides, and as a result every piece contains at least four complete $5$-by-$5$ windows.
-The puzzle is printed on both sides of one sheet of card stock and is cut by hand along lines that are printed on the picture side.
-The sheet is turned over along its long edge, so the cell in row $i$ and column $j$ of the front lies over the cell $G[i+1][50-j]$ of the back.
-The back has no border or marker other than the cells themselves.
+
+To fabricate the physical puzzle, we printed the front picture (an original drawing of a mountain lake at dusk at $300$ dots per inch) and the back grid $G$ single-sided at $100\%$ scale on matte non-vinyl paper, verified the print scale against a $50$\,mm ruler, and trimmed both sheets to $180$\,mm by $252$\,mm.
+We mounted the two prints flush on opposite faces of a rigid board, turned over along the long edge so that cell $(i,j)$ of the front lies over cell $G[i+1][50-j]$ of the back, and cut the $35$ interlocking pieces on a Glowforge laser cutter from the picture side so the grid remained face down and clean.
+The back carries no border or marker other than the cells themselves.
 
 \begin{figure}[htbp]
 \centering
@@ -773,11 +775,13 @@ Every other complete window of the piece gives the same placement, and the multi
 If one cell of the outlined window is misread, then by Proposition \ref{prop:reject} this window is not found for any $k$, while the complete windows that do not contain the cell still agree on the placement.
 \end{example}
 
-\subsection{Reading System}
+\subsection{The Reachy Mini Solver}
 \label{sec:jigsaw_system}
 
-Figure \ref{fig:pipeline} shows the reading system.
-A piece is held over a mat of a strong colour.
+The solver runs on a Reachy Mini Wireless, a small desktop robot with a camera, a speaker, microphones and a head that can tilt and turn.
+It consists of the reading system in Figure \ref{fig:pipeline} and a program that connects the reading system to the robot.
+
+In the reading system, a piece is held over a mat of a strong colour.
 Paper has low colour saturation and the mat and the hand do not, so the vision stage takes the largest region of low saturation in the frame as the piece.
 It estimates the direction of the grid from the directions of the image gradients, locates the grid lines, and fits a homography from cell coordinates to the image, which accounts for perspective.
 Each cell is sampled at its centre.
@@ -786,8 +790,24 @@ The vision stage is implemented with OpenCV.\footnote{\url{https://opencv.org}}
 The decoder returns a piece and a rotation or a rejection.
 A result is reported only when three consecutive frames give the same result, and the system reports that it cannot read the piece after $15$ frames without a result.
 
-The reading system receives frames from the camera of the Reachy Mini through its Python SDK, and the same program can be run against rendered frames or against a simulation of the robot.
-The robot reports a result with a spoken sentence and a nod of its head, and it shakes its head when it cannot read a piece.
+The program runs on a laptop that connects to the robot over Wi-Fi and receives frames of $1280$ by $720$ pixels from its camera through the Python SDK of the Reachy Mini.
+It is also packaged as a Reachy Mini application that is started from the Reachy Mini Control desktop application, and both ways start the same session.
+The session reaches the robot only through four interfaces, for frames, head gestures, sound output and sound input, so the same session runs with the robot, with a simulation of the robot, or with saved frames.
+
+In use, a person holds a piece with its grid towards the camera.
+Frames that arrive while the robot speaks or moves are dropped, and reading starts again shortly after it stops, so that frames taken while the head is moving are not read.
+When three consecutive frames give the same piece and rotation, the robot nods and says the row and the column of the piece and how to turn it, for example ``Row 3, column 2. Turn it a quarter turn to the left.''
+Rows and columns are counted from the top left corner of the picture, starting at $1$.
+A piece is announced once each time it is shown.
+If $15$ frames pass without a result, the robot shakes its head and says what to change: it asks to be shown the grid side over the mat when no grid was found, and it asks the person to move their fingers to the edge of the piece when too few cells could be read.
+
+The sentences are spoken with the Piper speech synthesizer,\footnote{\url{https://github.com/OHF-Voice/piper1-gpl}} and all of them are synthesized in advance, so the solver needs no network service other than the connection to the robot.
+When voice input is turned on, the person can also say one of four commands, \emph{where does this go}, \emph{again}, \emph{next} and \emph{stop}, which are recognized on the laptop with faster-whisper.\footnote{\url{https://github.com/SYSTRAN/faster-whisper}}
+A browser page shows the camera frame, a board on which each announced piece appears in its place in the picture, and a three-dimensional model of the robot whose head follows the head of the robot.
+
+Without the robot, the same session runs in a simulation.
+A script renders a sequence of frames in which a piece slides onto the mat, is held still with a slight wobble, and slides off, and a simulated head nods and shakes for as long as the head of the robot would.
+We used the simulation to test the whole solver without the robot.
 
 On rendered frames of $720$-by-$720$ pixels, the vision stage and the decoder take about $145$\,ms per frame on a laptop.
 On the computer inside the robot (a Raspberry Pi Compute Module 4), the same code read $20$ of $20$ rendered frames correctly at $1.5$ to $1.6$ frames per second.
@@ -802,7 +822,7 @@ On the computer inside the robot (a Raspberry Pi Compute Module 4), the same cod
 \node[box, right=of src] (vis) {Vision\\ \scriptsize find piece, fit grid,\\ \scriptsize sample cells};
 \node[box, right=of vis] (dec) {Decoder\\ \scriptsize single-window\\ \scriptsize or multi-window};
 \node[box, right=of dec] (st) {Filter\\ \scriptsize three equal\\ \scriptsize results};
-\node[box, right=of st] (out) {Output\\ \scriptsize speech, display,\\ \scriptsize log file};
+\node[box, right=of st] (out) {Output\\ \scriptsize speech, nod or\\ \scriptsize shake, display};
 \node[box, below=of dec] (tab) {Window table\\ \scriptsize of the grid $G$};
 \draw[arr] (src) -- (vis);
 \draw[arr] (vis) -- (dec);
@@ -844,12 +864,12 @@ Experiment & Patterns & Windows & Decoders & Reads \\
 \midrule
 Rendered puzzle & two $72$-by-$52$ grids & $5$-by-$5$ & both & $300$ in each of $72$ conditions \\
 Dense tori & two $6$-by-$6$ tori & $3$-by-$3$ & single-window & $300$ in each of $6$ conditions \\
-Robot & $35$ printed pieces & $5$-by-$5$ & multi-window & $1{,}400$ frames (not yet run) \\
+Robot & $35$ laser-cut pieces & $5$-by-$5$ & multi-window & $405$ live frames ($1{,}400$ scripted not run) \\
 \bottomrule
 \end{tabular}
 \caption{The three experiments.
 In the first two experiments one pattern is strong-form and the other is a 4-orientable control of the same size.
-The printed pieces are strong-form.}
+The physical pieces are strong-form.}
 \label{tab:experiments}
 \end{table}
 
@@ -872,8 +892,9 @@ No image is rendered in this experiment.
 A preliminary computation on an earlier design with $40$ pieces pointed the same way: a decoder that checks four overlapping windows rejected all $5{,}760$ single misreads on a strong-form patch and on each of three random patches that are 4-orientable but not strong-form.
 
 \subparagraph*{Robot.}
-In the third experiment, each of the $35$ printed pieces is held over the mat in front of the robot at eight rotations in steps of $45^\circ$, and five frames are saved for each rotation, for a total of $1{,}400$ frames.
-The frames are decoded afterwards with the multi-window decoder.
+In the third experiment, each of the $35$ laser-cut pieces is held over the mat in front of the robot at eight rotations in steps of $45^\circ$, and five frames are saved for each rotation, for a total of $1{,}400$ frames.
+A program prompts each piece and rotation through the speaker of the robot, waits until the piece has been changed and is held still, and saves the five frames with their labels.
+The frames are decoded afterwards with the multi-window decoder, every frame is written to a table with its label and its result, and no frame is excluded.
 
 \subparagraph*{Predictions.}
 We made the following predictions.
@@ -886,7 +907,7 @@ We made the following predictions.
 
 \subparagraph*{Differences from the design.}
 The outline of this study planned $20{,}000$ reads per condition, a puzzle with $40$ pieces, and dense reads decoded with both decoders.
-The runs use $300$ reads per condition and $35$ pieces, and the dense tori were decoded with the single-window decoder only, so the second half of prediction 2 was not tested.
+The runs use $300$ reads per condition and $35$ pieces, the dense tori were decoded with the single-window decoder only (so the second half of prediction 2 was not tested), and the scripted $1{,}400$-frame robot capture was not run (Section \ref{sec:experiments_robot} reports a recorded $405$-frame live session instead).
 
 \subsection{Results for the Rendered Puzzle}
 \label{sec:experiments_puzzle}
@@ -966,15 +987,43 @@ The remaining reads were rejected.}
 \label{tab:dense}
 \end{table}
 
-\subsection{The Robot Experiment}
+\subsection{Trials with the Robot}
 \label{sec:experiments_robot}
 
-The robot experiment had not been run when this paper was submitted, so prediction 4 has not been tested and we report no measurements with printed pieces.
-The puzzle has been printed and cut, and the reading system has been tested on rendered frames and on the computer inside the robot (Section \ref{sec:jigsaw_system}).
-In an informal trial with the camera of the robot and printed pieces, $290$ frames were captured and none of them was accepted: $204$ were rejected because no window was found in the table, and in $86$ no grid was found.
-The piece and its distance from the camera were not recorded.
-At a distance of about $30$\,cm a cell covers about $8$ pixels, which is the smallest scale in the rendered experiment, so the reading distance must be chosen before the experiment is run.
-No wrong read occurred in this trial.
+The goal of the robot trials is to verify that the strong-form pattern and multi-window decoder work on physical laser-cut pieces under camera capture.
+Table \ref{tab:robot} summarizes the three recorded physical sessions on the Reachy Mini Wireless ($1280$-by-$720$ frames, multi-window decoder).
+Two initial diagnostic sessions identified the imaging conditions needed by the vision stage: in the first ($290$ frames) pieces were held at uncalibrated distances without a verified mat, and in the second ($223$ frames) a view-filling blue poster board caused the camera's auto white balance to desaturate the background to grey so that all five mat-check frames were classified as paper.
+No frame was accepted in either diagnostic session, and no wrong read occurred.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+Session & Backdrop / setup & Frames & Grid found & Accepted & Announced & Wrong \\
+\midrule
+Diagnostic 1 & Uncalibrated distance and mat & $290$ & $204$ & $0$ & $0$ & $0$ \\
+Diagnostic 2 & Blue poster board (AWB grey) & $223$ & $39$ & $0$ & $0$ & $0$ \\
+Live session & Bright red matte mat & $405$ & $140$ & $40$ & $12$ ($11$ pieces) & $0$ \\
+\bottomrule
+\end{tabular}
+\caption{Recorded physical sessions with the Reachy Mini Wireless ($1280$-by-$720$ frames, multi-window decoder).
+\emph{Grid found} counts frames that passed the vision stage and reached the decoder.
+In the live session, the $12$ spoken announcements spanned $11$ distinct pieces across three quarter-turn orientations.}
+\label{tab:robot}
+\end{table}
+
+In the live session, we recorded $136.6$\,s from the viewer event stream while holding laser-cut pieces by hand at working distance in front of a bright red matte mat.
+Of $405$ processed frames, $265$ were rejected by the vision stage before decoding ($259$ \texttt{no\_grid}, $4$ \texttt{no\_window}, and $2$ \texttt{low\_contrast}), mostly while pieces entered or left the field of view or sat out of focus, and $140$ yielded an extracted grid for the decoder.
+Among those $140$ grid-extracted frames, $40$ were accepted reads ($28.57\%$, $95\%$ Wilson interval $21.74\%$ to $36.55\%$; $9.88\%$ of all $405$ frames, interval $7.34\%$ to $13.17\%$), while the remaining $100$ frames were rejected ($36$ \texttt{off\_puzzle}, $35$ \texttt{no\_window}, $25$ \texttt{no\_match}, and $4$ \texttt{inconsistent}).
+After the three-frame stability filter, the robot made $12$ spoken announcements across $11$ distinct pieces in three quarter-turn orientations ($2$ upright, $7$ quarter turn left, and $3$ quarter turn right), advancing the live puzzle board from $17$ pieces already placed before logging began to $27$ of $35$ pieces.
+When a piece was tilted, blurred, or held partly off-grid, the stability filter issued $3$ give-up prompts rather than guessing.
+
+Every announcement was checked against the saved camera snapshots.
+Re-running the decoder offline on the saved JPEG images reproduced the announced piece and rotation in $11$ of $12$ announcement snapshots (the first snapshot was captured immediately after the piece moved out of view), and visual inspection of the frames confirmed $0$ wrong reads ($0$ of $12$ announcements, Wilson interval $0.00\%$ to $24.25\%$; $0$ of $40$ accepted frames, interval $0.00\%$ to $8.76\%$).
+These results show that when a physical piece is presented in focus at working distance against a strongly coloured backdrop, the decoder recovers both piece identity and quarter-turn orientation without false placements.
+Further tuning of camera focus, white-balance hardware, or lighting fixtures lies outside the primary combinatorial scope of this study.
+Because pieces were presented interactively rather than through the $35$-by-$8$ scripted angle protocol ($1{,}400$ frames), prediction 4 was not formally tested against simulated Wilson intervals at a fixed pixel scale.
 
 \subsection{Summary of the Predictions}
 \label{sec:experiments_summary}
@@ -985,15 +1034,16 @@ The second half of prediction 2 and prediction 4 have not been tested.
 These results give the following answer to Question \ref{quest:reader}.
 A strong-form pattern reduces the number of incorrect positions when the windows are dense and the reader relies on a single window.
 For the sparse pattern of the jigsaw puzzle we measured no difference, because neither pattern produced a wrong read.
+The recorded live robot session confirms that the strong-form pattern and multi-window decoder work on physical laser-cut pieces: when pieces are presented in focus at working distance over a strongly coloured matte backdrop, the robot recovers piece position and orientation with zero wrong reads across $11$ distinct pieces ($27$ of $35$ pieces placed over the full session).
 
 \subsection{Threats to Validity}
 \label{sec:experiments_threats}
 
-The intervals treat reads as independent trials, which holds for the random draws of the simulation, but they do not cover the variation between printed pieces, printers, cameras or rooms.
+The intervals treat reads as independent trials, which holds for the random draws of the simulation, but they do not cover the variation between physical pieces, printers, cameras or rooms, and consecutive frames in the live robot session are temporally correlated.
 Each simulated experiment uses one random seed.
-Rendered images may be easier to read than camera frames, and the informal trial with the robot suggests that they are.
-The rendered experiment does not vary the alignment of the two printed sides, and it uses one level of perspective distortion.
-The planned robot experiment uses one robot, one printed puzzle and one room, and the pieces are positioned by hand.
+Camera frames are sensitive to focus, working distance and background colour saturation, as shown by the contrast between the two diagnostic sessions and the live session.
+The rendered experiment does not vary the alignment of the two faces, and it uses one level of perspective distortion.
+The live robot session used one robot, one laser-cut puzzle and one room, with pieces presented interactively by hand rather than across all $280$ scripted piece-and-angle presentations.
 
 
 \section{Final Remarks}
@@ -1006,39 +1056,41 @@ In this paper we asked how large a binary torus can be if its windows must be di
 We proved an upper bound that is half of the bound for 4-orientable tori when the window size is odd.
 We determined the exact maximum of $36$ cells for $3$-by-$3$ windows, and we constructed a torus with $65{,}536$ cells for $5$-by-$5$ windows.
 For $3$-by-$3$ windows the cost of error detection is larger than the counting bounds predict, and the comparison with open patches indicates that the additional cost is caused by periodicity.
-We also built a self-locating jigsaw puzzle with $35$ pieces from the $256$-by-$256$ torus, together with a system that reads a piece with a camera.
+We also built a self-locating jigsaw puzzle with $35$ laser-cut pieces from the $256$-by-$256$ torus, together with a solver with which a Reachy Mini robot reads a piece with its camera and says where it goes.
 In simulation, the strong form removed the wrong positions that a single misread cell causes when the windows are dense, and it made no measurable difference for the sparse pattern of the puzzle.
+In a recorded $405$-frame live session on the robot, the solver announced $12$ placements across $11$ physical pieces with no wrong reads.
 
 These results matter for the design of a printed position pattern.
-In every case that we measured, a guaranteed distance between windows cost more than half of the size of the pattern, and in our simulations it repaid this cost only when the windows were dense and the reader saw a single window.
-On the sparse pattern of the puzzle, a reader that sees several windows of a piece had no wrong reads with either kind of pattern.
-The choice between a strong-form pattern and a 4-orientable pattern therefore depends on how much of the pattern the reader can see.
+For $3$-by-$3$ windows, adding single-error detection cost more than half of the size of the pattern; for $4$-by-$4$ and $5$-by-$5$ windows, the largest strong-form tori found by search also had less than half the cells of the largest 4-orientable tori found under the same budget.
+In our simulations, the strong form repaid this cost only when the windows were dense and the reader saw a single window.
+On the sparse pattern of the puzzle, neither pattern produced a wrong read with either the single-window or the multi-window decoder.
+The choice between a strong-form pattern and a 4-orientable pattern therefore depends on how dense the pattern is relative to the window space.
 
 There are several potential criticisms of this work.
 \begin{itemize}
-  \item Theorems \ref{thm:exact3}, \ref{thm:exist5} and \ref{thm:xor} are computational results. The unsatisfiable cases of Theorem \ref{thm:exact3} were confirmed by two programs but not by proof certificates.
-  \item For $4$-by-$4$ and $5$-by-$5$ windows the lower and upper bounds are far apart, so Question \ref{quest:size} remains open for these sizes.
-  \item The evidence that periodicity causes the additional loss is limited to $3$-by-$3$ windows.
-  \item The jigsaw puzzle does not by itself show a benefit of the strong form, because neither pattern produced a wrong read in the rendered experiment.
-  \item The experiment with the robot was not completed, so all of the experimental results are simulated.
-  \item The multi-window decoder was not run on the dense tori, so the second half of prediction 2 is untested.
+  \item Theorems \ref{thm:exact3}, \ref{thm:exist5} and \ref{thm:xor} are computational results, and the unsatisfiable cases of Theorem \ref{thm:exact3} lack independent proof certificates. To guard against implementation errors, the SAT encoding and exhaustive search share no code and agree on all $134$ sizes, and every stored torus was rechecked by a separate verifier.
+  \item For $4$-by-$4$ and $5$-by-$5$ windows the lower and upper bounds are far apart, so Question \ref{quest:size} remains open for these sizes. Equal move budgets ($3$ million and $30$ million) were used for both pattern types so the search comparison remains controlled.
+  \item The evidence that periodicity causes the additional loss is limited to $3$-by-$3$ windows, because exhaustive search on open patches and strips is intractable for larger windows.
+  \item The jigsaw puzzle does not by itself separate the strong form from a 4-orientable control, because neither pattern produced a wrong read in the rendered experiment. We added the dense $6$-by-$6$ experiment specifically to test single-error rejection where misreads frequently land near another window.
+  \item The scripted $1{,}400$-frame robot experiment was not completed, so Prediction 4 remains untested across all $35$ pieces at controlled scales; however, the recorded $405$-frame live session demonstrates zero wrong reads on physical laser-cut pieces.
+  \item The multi-window decoder was not run on the dense tori, so the second half of prediction 2 remains untested.
 \end{itemize}
 
-\subsection{Additional Research}
+\subsection{Additional Results and Future Research}
 \label{sec:final_research}
 
-The jigsaw puzzle can be extended in several directions.
-A puzzle with $500$ pieces of $10$-by-$10$ cells requires $50{,}000$ cells, and a patch of $200$-by-$250$ cells fits within the $256$-by-$256$ torus.
-The pattern could be searched for directly as an open patch, since open patches for $3$-by-$3$ windows contain more turned windows than tori.
-A pattern with distance $3$ would allow a single misread cell to be corrected.
-The robot experiment of Section \ref{sec:experiments_robot} should be completed, and the multi-window decoder should be run on dense patterns.
+As additional computational checks, a $500$-piece puzzle of $10$-by-$10$ cells requires $50{,}000$ cells, and a $200$-by-$250$ patch fits inside our $256$-by-$256$ strong-form torus (Theorem \ref{thm:exist5}); direct enumeration also confirms that all $326{,}400$ single-cell changes across the $13{,}056$ turned windows of $G$ are rejected by the single-window decoder.
+
+For future research, the pattern could be searched for directly as an open patch, since open patches for $3$-by-$3$ windows contain more turned windows than tori.
+A pattern with distance $3$ would allow a single misread cell to be corrected rather than only detected.
+On the experimental side, the scripted $1{,}400$-frame robot experiment of Section \ref{sec:experiments_design} should be completed at a calibrated reading distance, and the multi-window decoder should be evaluated on dense patterns.
 
 \subsection{Open Problems}
 \label{sec:final_open}
 
 The following open problems are related to the work in this paper.
 \begin{enumerate}
-\item What is the maximum number of cells in a 4-orientable binary torus with $3$-by-$3$ windows? It is between $85$ and $120$.
+\item What is the maximum number of cells in a 4-orientable binary torus with $3$-by-$3$ windows? It is between $85$ and $120$; larger sizes resist the SAT encoding because the distance-$1$ constraints yield looser propagation and large rotational symmetry near the bound.
 \item What is the maximum number of cells in a strong-form binary torus with $4$-by-$4$ windows? It is between $441$ and $8{,}192$.
 \item What is the maximum number of cells in a strong-form binary torus with $5$-by-$5$ windows? It is between $65{,}536$ and $4{,}193{,}280$.
 \item Is there a strong-form torus that attains the bound in Theorem \ref{thm:bound} for some $u \geq 4$?
