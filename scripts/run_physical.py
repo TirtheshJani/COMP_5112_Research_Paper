@@ -17,8 +17,9 @@ from jigsaw.types import PUZZLE_COLS, PUZZLE_ROWS
 ROOT = Path(__file__).resolve().parents[1]
 BEEP_RATE = 16000
 
-# UNVERIFIED: turn direction derived (docs/jigsaw/S6_app_physical.md v2 box, CONTRACTS.md section 2), not yet done
-# with a real piece; the A13 check and the five-piece dry run confirm it.
+# UNVERIFIED: turn direction derived (CONTRACTS.md section 2; the S6 task file's v2 box, in the git history as
+# 6e4f5e1:docs/jigsaw/S6_app_physical.md), not yet done with a real piece; the A13 check and the five-piece dry run
+# confirm it.
 INSTRUCTIONS = """Physical test. Start with nothing but the coloured mat in the camera view: the first prompt of a run,
 and of a resumed run, waits for an empty mat before it looks for the piece.
 For each prompt: hold the piece up over the mat, grid facing the robot, picture facing you and upright (angle 0).

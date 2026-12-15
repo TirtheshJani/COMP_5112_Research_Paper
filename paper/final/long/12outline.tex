@@ -1,0 +1,1437 @@
+% The LIPIcs document class is used for many conferences in Computer Science.
+% Refer to the templateLIPIcs folder for further information and examples.
+\documentclass{lipics-v2021}
+
+% Add your packages here.
+\usepackage{amsthm}
+\usepackage{hyperref}
+\usepackage{booktabs}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+\usepackage{minted}
+
+\newtheorem{question}{Question}
+
+\nolinenumbers
+
+\title{Orientable Binary Tori with Single-Error Detection and a Self-Locating Jigsaw Puzzle}
+\titlerunning{Orientable Binary Tori with Single-Error Detection}
+\author{Tirthesh Jani}{Lakehead University, Canada}{tjani@lakeheadu.ca}{}{}
+\authorrunning{T. Jani}
+\Copyright{Tirthesh Jani}
+
+\ccsdesc[500]{Mathematics of computing~Combinatorics}
+\ccsdesc[300]{Mathematics of computing~Combinatorial algorithms}
+\ccsdesc[300]{Computing methodologies~Computer vision}
+
+\keywords{de Bruijn torus, de Bruijn array, perfect map, orientable array, window distance, error detection, position sensing, SAT solving, local search, jigsaw puzzle}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+A binary de Bruijn torus is an $R$-by-$C$ array of bits that wraps around in both directions and in which every binary $u$-by-$u$ array appears exactly once as a window.
+A camera that reads one window can therefore determine its position on the torus.
+This method fails when the camera is rotated by an unknown quarter turn, or when one cell is read incorrectly, because the rotated or altered window also appears at another position.
+
+Burns and Mitchell (1993) defined 4-orientable arrays, in which all windows and all of their quarter turns are distinct.
+Berkowitz and Kopparty (2016) studied arrays in which any two windows differ in at least $d$ cells.
+We found no published binary torus that has both properties.
+
+In this paper we study binary tori in which the $u$-by-$u$ windows and their quarter turns pairwise differ in at least two cells.
+We call these \emph{strong-form} tori.
+We prove an upper bound on their size that is half of the Burns--Mitchell bound when $u$ is odd.
+We show by exhaustive computation that the largest strong-form torus for $3$-by-$3$ windows has $36$ cells, whereas 4-orientable tori with $85$ cells exist.
+We construct a $256$-by-$256$ strong-form torus for $5$-by-$5$ windows by local search.
+Finally, we use this torus in a two-sided jigsaw puzzle with $35$ pieces, in which a camera that reads the back of one piece determines its row, column and rotation.
+In simulation, a decoder that reads one window with one misread cell reported a wrong position for $67$ of $300$ reads of a 4-orientable pattern and for none of $300$ reads of a strong-form pattern.
+An experiment with a Reachy Mini robot is designed but was not completed.
+\end{abstract}
+
+
+\section{Introduction}
+\label{sec:intro}
+
+\subsection{De Bruijn Tori and Position Sensing}
+\label{sec:intro_tori}
+
+A binary de Bruijn torus is a two-dimensional generalization of a de Bruijn sequence.
+It is an $R$-by-$C$ array of bits that is doubly periodic (i.e., it wraps around horizontally and vertically) and in which every binary $r$-by-$c$ array appears exactly once as a window.
+Fan, Fan, Ma, and Siu constructed binary de Bruijn tori for every window size \cite{fan85debruijn}.
+In this paper we consider square windows of size $u$-by-$u$.
+
+De Bruijn tori are used for position sensing.
+If the torus is printed on a surface, then a camera that reads a single window can look the window up in a table and obtain its position.
+For example, the Dothraki tracking system prints a binary de Bruijn torus of size $8192$-by-$4096$ with $5$-by-$5$ windows, and a camera below each tracked object reads a small part of the pattern \cite{schusselbauer2021dothraki}.
+
+\subsection{Unknown Orientation and Misread Cells}
+\label{sec:intro_problems}
+
+Position sensing with a de Bruijn torus assumes that the camera knows its orientation and that it reads every cell correctly.
+A de Bruijn torus does not protect against a failure of either assumption.
+The torus contains every binary $u$-by-$u$ array, so a window that has been rotated by a quarter turn is equal to the window at some other position, and so is a window in which one cell has been changed.
+In both cases the table lookup succeeds and returns an incorrect position (see Example \ref{ex:debruijn}).
+
+There are two ways to address this.
+The first is to add checks to the decoder.
+Dothraki reads a $6$-by-$6$ patch, tries all four orientations, and accepts a position only if the four overlapping $5$-by-$5$ windows of the patch are consistent \cite{schusselbauer2021dothraki}.
+Schmid, Lippl, and Wimmer instead train a convolutional neural network to estimate the rotation of a camera image of such a torus before decoding, and the network determines the rotation only up to a quarter turn \cite{schmid2022determining}.
+The second is to restrict the pattern.
+Burns and Mitchell define an array to be \emph{4-orientable} if all of its windows and all of their quarter turns are distinct, so that a single window determines both position and orientation \cite{burns1993coding}.
+Berkowitz and Kopparty study arrays in which any two windows differ in at least $d$ cells, so that up to $d-1$ incorrect cells can be detected \cite{berkowitz2016robust}.
+The work on orientable arrays does not require a distance between windows, and the work on window distance assumes that the orientation is known.
+We did not find a published periodic binary array in which all windows and their quarter turns are pairwise distinct and differ in at least two cells (see Section \ref{sec:background}).
+
+\subsection{A Self-Locating Jigsaw Puzzle}
+\label{sec:intro_jigsaw}
+
+We also consider an application in which both problems occur.
+Suppose that a jigsaw puzzle has a picture on the front and a binary pattern on the back.
+If each piece carries a different part of a position-sensing pattern, then a camera can read the back of one piece and determine where the piece belongs.
+A piece is held in front of the camera at an arbitrary rotation, and cells can be misread because of lighting, blur and perspective.
+The reader therefore needs both the orientation and some protection against misread cells.
+
+Existing computational approaches to jigsaw puzzles place a piece by comparing it with other pieces.
+Freeman and Garder compared the shapes of the pieces \cite{freeman1964apictorial}, and later solvers for square pieces compare the image content along their edges \cite{pomeranz2011fully}.
+When the orientation of a piece is unknown, these approaches must also recover it \cite{gallagher2012jigsaw}.
+In our puzzle each piece is located from its own pattern, without reference to any other piece.
+The puzzle is designed to be read by a Reachy Mini robot.\footnote{\url{https://github.com/pollen-robotics/reachy_mini}}
+
+\subsection{Our Results}
+\label{sec:intro_results}
+
+We say that a binary torus is \emph{strong-form} for $u$-by-$u$ windows if any two of its windows, in any of their four orientations, differ in at least two cells (see Definition \ref{def:strong}).
+A strong-form torus is 4-orientable, and a window with exactly one incorrect cell does not match any window in any orientation, so the error is detected.
+In this paper we ask the following research questions.
+
+\begin{question} \label{quest:size}
+What is the maximum number of cells in a strong-form binary torus with $u$-by-$u$ windows?
+\end{question}
+
+\begin{question} \label{quest:cost}
+How does this maximum compare with the maximum for 4-orientable binary tori, and is the difference explained by the counting bounds?
+\end{question}
+
+\begin{question} \label{quest:reader}
+Does a strong-form pattern reduce the number of incorrect positions that a camera with unknown orientation reports, compared with a 4-orientable pattern of the same size?
+\end{question}
+
+We answer Question \ref{quest:size} exactly for $u=3$ and we give lower and upper bounds for $u=4$ and $u=5$.
+The upper bound is the following theorem, which is proved in Section \ref{sec:bounds}.
+For comparison, Burns and Mitchell prove that a 4-orientable binary torus has at most $(2^{u^2} - 2^{\lceil u^2/2 \rceil})/4$ cells \cite[Lemma~19]{burns1993coding}.
+
+\begin{theorem} \label{thm:bound}
+A strong-form binary torus with $u$-by-$u$ windows has at most $(2^{u^2-1} - 2^{(u^2-1)/2})/4$ cells if $u$ is odd, and at most $2^{u^2-3}$ cells if $u$ is even.
+\end{theorem}
+
+For odd $u$ the bound in Theorem \ref{thm:bound} is exactly half of the Burns--Mitchell bound.
+For even $u$ the ratio of the two bounds is $2 - 2^{1-u^2/2}$, which is approximately $1.992$ for $u=4$.
+
+\begin{theorem} \label{thm:exact3}
+The maximum number of cells in a strong-form binary torus with $3$-by-$3$ windows is $36$.
+A strong-form torus of size $R$-by-$C$ with $R \leq C$ exists if and only if $(R,C)$ is one of $(2,3)$, $(3,3)$, $(3,4)$, $(3,5)$, $(3,6)$, $(3,9)$, $(3,12)$ and $(6,6)$.
+\end{theorem}
+
+\begin{theorem} \label{thm:exist5}
+There is a strong-form binary torus of size $256$-by-$256$ with $5$-by-$5$ windows.
+\end{theorem}
+
+Theorems \ref{thm:exact3} and \ref{thm:exist5} are computational results.
+Theorem \ref{thm:exact3} was obtained with a SAT solver and confirmed by a separate exhaustive search (Section \ref{sec:exact}).
+Theorem \ref{thm:exist5} was obtained by local search, and the resulting torus was checked directly (Section \ref{sec:constructions}).
+Table \ref{tab:sizes} summarizes the bounds and the largest known tori.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+ & \multicolumn{2}{c}{Upper bound (cells)} & \multicolumn{2}{c}{Largest known torus (cells)} \\
+Window & 4-orientable & Strong-form & 4-orientable & Strong-form \\
+\midrule
+$3$-by-$3$ & $120$ & $60$ & $85$ ($5$-by-$17$) & $36$ (maximum) \\
+$4$-by-$4$ & $16{,}320$ & $8{,}192$ & $4{,}096$ ($64$-by-$64$) & $441$ ($21$-by-$21$) \\
+$5$-by-$5$ & $8{,}386{,}560$ & $4{,}193{,}280$ & $1{,}327{,}104$ ($1152$-by-$1152$) & $65{,}536$ ($256$-by-$256$) \\
+\bottomrule
+\end{tabular}
+\caption{Upper bounds and largest known binary tori for each window size.
+The 4-orientable upper bounds are from Burns and Mitchell \cite{burns1993coding} and the strong-form upper bounds are from Theorem \ref{thm:bound}.
+The strong-form entry for $3$-by-$3$ windows is the exact maximum (Theorem \ref{thm:exact3}).
+All other entries in the last two columns are lower bounds found by search.}
+\label{tab:sizes}
+\end{table}
+
+We give a partial answer to Question \ref{quest:cost} for $u=3$.
+The two upper bounds differ by a factor of $2$, but the maximum sizes differ by a factor between $85/36 \approx 2.36$ and $120/36 \approx 3.33$.
+The cost of adding error detection is therefore larger than the counting bounds predict.
+Exhaustive searches on arrays that do not wrap around suggest that the additional loss is caused by the requirement that the array is periodic (Section \ref{sec:exact}).
+For $u=4$ and $u=5$ we only have search results, which are consistent with this conclusion but do not establish it.
+
+Question \ref{quest:reader} is addressed by experiments.
+We describe the jigsaw puzzle and its reading system in Section \ref{sec:jigsaw} and the experiments in Section \ref{sec:experiments}.
+A preliminary computation shows that a decoder that checks four overlapping windows detects single misread cells even when the pattern is not strong-form.
+For this reason the experiments vary the pattern and the decoder independently.
+The simulated experiments give the following answer.
+When the windows of the pattern are dense and the reader uses a single window, the strong form removes the incorrect positions that are caused by one misread cell: with exactly one changed cell, a single-window decoder reported a wrong position for $67$ of $300$ reads of a 4-orientable torus and for $0$ of $300$ reads of a strong-form torus of the same size.
+For the sparse pattern of the jigsaw puzzle the two kinds of pattern could not be separated, because no read out of $21{,}600$ was wrong for either of them.
+The experiment with the robot was not completed when this paper was submitted (Section \ref{sec:experiments_robot}).
+
+\subsection{Outline}
+\label{sec:intro_outline}
+
+Section \ref{sec:background} covers previous work and related work.
+Section \ref{sec:preliminaries} gives definitions, examples and the limitations of the study.
+Section \ref{sec:bounds} proves the upper bound in Theorem \ref{thm:bound}.
+Section \ref{sec:exact} presents the exact results for $3$-by-$3$ windows.
+Section \ref{sec:constructions} presents two algebraic families and the local search for larger windows.
+Section \ref{sec:jigsaw} describes the self-locating jigsaw puzzle and the reading system.
+Section \ref{sec:experiments} describes the experiments and their results.
+Section \ref{sec:final} concludes with final remarks including open problems.
+
+
+\section{Background}
+\label{sec:background}
+
+In this section we review the previous work on de Bruijn tori, orientable arrays and window distance.
+Then we discuss related work on printed marker patterns, structured light and computational jigsaw puzzles.
+Finally, we state the research problem.
+
+\subsection{Previous Work}
+\label{sec:background_previous}
+
+\subparagraph*{De Bruijn tori.}
+Fan, Fan, Ma, and Siu constructed binary de Bruijn tori for every window size \cite{fan85debruijn}.
+Cock generalized the construction to larger alphabets \cite{cock1988toroidal}.
+Etzion constructed perfect maps from perfect factors \cite{etzion1988constructions}, and Paterson proved that the necessary conditions on the parameters of a binary perfect map are also sufficient \cite{paterson1994perfect}.
+Hurlbert and Isaak resolved most cases with square windows over larger alphabets \cite{hurlbert1993bruijn,hurlbert1995new}.
+More recent constructions include tori built from alternating de Bruijn sequences \cite{kreitzer2024alternating} and nested perfect arrays \cite{becher2024nested}.
+Decoding algorithms, which compute the position of a given window, were given by Mitchell and Paterson \cite{mitchell1994decoding}, by Shiu for the arrays of Fan et al.\ \cite{shiu1997decoding}, and by Horan and Stevens \cite{horan2016locating}.
+Each of these arrays contains every window of its size.
+Consequently, it contains every quarter turn of every window and every array that differs from a window in one cell.
+
+\subparagraph*{Orientable arrays.}
+Burns and Mitchell defined 1-, 2- and 4-orientable arrays for a reader with unknown orientation \cite{burns1993coding}.
+They proved upper bounds on the size of these arrays and constructed 4-orientable arrays over alphabets with at least four symbols.
+The one-dimensional analogue is an orientable sequence, a cyclic sequence in which each window appears at most once in either direction.
+Gabri\'c and Sawada constructed $k$-ary orientable sequences of asymptotically optimal length for $k \geq 3$ \cite{gabric2025constructing}.
+Scheinerman used a periodic binary floor pattern from which a robot that reads one row and one column of cells recovers its position, and he described a variant from which it also recovers its quarter turn \cite{scheinerman2001determining}.
+These papers do not require a minimum distance between windows.
+
+\subparagraph*{Window distance.}
+Berkowitz and Kopparty defined the window distance of an array and constructed arrays with constant relative distance \cite{berkowitz2016robust}.
+Chee et al.\ \cite{chee2022robust} and Wei \cite{wei2021nearly} constructed robust positioning arrays with low redundancy.
+Bruckstein et al.\ gave a product construction with a majority decoder \cite{bruckstein2012simple}.
+These papers assume that the orientation of the reader is known.
+Etzion studied pseudo-random array codes, which are sets of periodic binary arrays, and reported codes with a large minimum distance \cite{etzion2024pseduo}.
+That distance is measured between whole arrays, not between the windows of one array.
+
+\subsection{Related Work}
+\label{sec:background_related}
+
+\subparagraph*{Marker fields and fiducial markers.}
+Uniform Marker Fields \cite{szentandrasi2012uniform} and HydraMarker \cite{zhu2022hydramarker} are binary patterns whose windows remain distinct under quarter turns.
+They are not periodic and they do not guarantee a distance between windows.
+Herout et al.\ use five grey levels instead of two \cite{herout2013five}.
+The homomorphism marker field of Mao et al.\ is binary and 4-orientable for a cross-shaped window \cite{mao2025homomorphism}.
+It is not periodic, and it tolerates errors by a majority vote over an image that contains many windows.
+PuzzleBoard is periodic, but a $3$-by-$3$ block is unique only when the orientation is known \cite{stelldinger2024puzzleboard}.
+Its stated minimum distance applies to an observation of about a thousand bits and not to a single window.
+The Anoto pattern used by Hostettler et al.\ determines its orientation from the code, and the windows of its column sequence are pairwise at distance at least $2$ \cite{hostettler2016real}.
+However, each of its cells takes one of four values, and no distance is stated for two-dimensional windows.
+
+\subparagraph*{Structured light.}
+Morano et al.\ required a minimum distance between windows for an aligned camera \cite{morano1998structured}.
+Maurice et al.\ constructed finite binary patterns whose $3$-by-$3$ windows are pairwise at distance at least $2$, $3$ or $4$, depending on the size of the pattern \cite{maurice2011pattern}.
+They align their symbols with the epipolar lines of the projector so that rotation does not arise.
+Other binary patterns have distinct windows and are not orientable \cite{xu2007robust}.
+
+\subparagraph*{Computational jigsaw puzzles.}
+Computational jigsaw solvers place a piece by comparing it with other pieces.
+Freeman and Garder solved puzzles from the shapes of the pieces alone \cite{freeman1964apictorial}.
+Pomeranz, Shemesh, and Ben-Shahar solve puzzles with square pieces from the image content along the edges of the pieces \cite{pomeranz2011fully}, and the solver of Gallagher also recovers the unknown orientation of each piece \cite{gallagher2012jigsaw}.
+These methods determine the position of a piece from its relationship with other pieces.
+In our puzzle the position of a piece is encoded on the piece itself.
+
+\subsection{Research Problem}
+\label{sec:background_problem}
+
+Table \ref{tab:related} compares the closest published patterns.
+None of them is periodic, binary, orientable and equipped with a guaranteed distance between windows.
+Binary arrays with a guaranteed distance between windows exist \cite{chee2022robust,maurice2011pattern}, but they are not periodic and they do not consider rotation.
+As a result, the maximum size of a pattern with all four properties is not known, and it is not known whether the size is determined by the counting bound.
+This is the problem addressed by Questions \ref{quest:size} and \ref{quest:cost}.
+In addition, it has not been measured whether a guaranteed distance improves the results of a reader that already checks several overlapping windows.
+This is the problem addressed by Question \ref{quest:reader}.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}p{5.2cm}llll@{}}
+\toprule
+Pattern & Periodic & Binary & Orientable & Distance \\
+\midrule
+Binary de Bruijn tori \cite{fan85debruijn,kreitzer2024alternating,schusselbauer2021dothraki} & yes & yes & no & $1$ \\
+Burns--Mitchell Construction E \cite{burns1993coding} & yes & no & yes & $1$ \\
+Uniform Marker Fields, HydraMarker \cite{szentandrasi2012uniform,zhu2022hydramarker} & no & yes & yes & $1$ \\
+Homomorphism marker field \cite{mao2025homomorphism} & no & yes & yes & $1$ \\
+PuzzleBoard \cite{stelldinger2024puzzleboard} & yes & yes & partly & $1$ \\
+Anoto pattern \cite{hostettler2016real} & partly & no & yes & $2$ \\
+Robust positioning arrays \cite{chee2022robust} & no & yes & no & any $d$ \\
+Patterns of Maurice et al.\ \cite{maurice2011pattern} & no & yes & no & $2$ to $4$ \\
+Strong-form tori (this paper) & yes & yes & yes & $2$ \\
+\bottomrule
+\end{tabular}
+\caption{Comparison with the closest published patterns.
+\emph{Orientable} means that windows remain distinct under quarter turns.
+\emph{Distance} is the guaranteed minimum Hamming distance between distinct windows; a value of $1$ means that windows are only guaranteed to be distinct.
+The homomorphism marker field is orientable for a cross-shaped window rather than a square one.
+PuzzleBoard stores one bit on each edge of a checkerboard, and only larger blocks are unique under rotation.
+The columns of the Anoto pattern are cyclic, but the pattern is not presented as a torus, and its distance of $2$ holds for windows of its column sequence.}
+\label{tab:related}
+\end{table}
+
+
+\section{Preliminaries}
+\label{sec:preliminaries}
+
+\subsection{Definitions}
+\label{sec:preliminaries_definitions}
+
+A \emph{torus} is a binary array $T$ with $R$ rows and $C$ columns whose row and column indices are taken modulo $R$ and $C$, respectively.
+For a window size $u$, the \emph{window} at position $(i,j)$ is the $u$-by-$u$ array $W_{i,j}$ with entries
+\[
+  W_{i,j}[a][b] = T[(i+a) \bmod R][(j+b) \bmod C] \quad \text{for } 0 \leq a,b < u.
+\]
+A torus has $RC$ windows.
+The \emph{quarter turn} of a $u$-by-$u$ array $W$ is the array $\rho W$ with entries $(\rho W)[a][b] = W[b][u-1-a]$.
+A \emph{turned window} of $T$ is an array $\rho^k W_{i,j}$ with $k \in \{0,1,2,3\}$.
+A torus has $4RC$ turned windows, counted by position and orientation.
+The \emph{distance} between two arrays of the same size is their Hamming distance (i.e., the number of cells in which they differ).
+
+\begin{definition}[4-orientable torus \cite{burns1993coding}] \label{def:orient}
+A torus is \emph{4-orientable} for $u$-by-$u$ windows if its $4RC$ turned windows are pairwise distinct.
+\end{definition}
+
+\begin{definition}[strong-form torus] \label{def:strong}
+A torus is \emph{strong-form} for $u$-by-$u$ windows if any two of its $4RC$ turned windows are at distance at least $2$.
+\end{definition}
+
+An \emph{open patch} is a binary array that does not wrap around.
+Its windows are the $u$-by-$u$ subarrays that fit inside it, and Definitions \ref{def:orient} and \ref{def:strong} apply to an open patch with its own turned windows.
+
+Every strong-form torus is 4-orientable.
+Suppose that a reader sees a turned window of a strong-form torus with exactly one incorrect cell.
+The array that it sees is at distance $1$ from the correct turned window and at distance at least $1$ from every other turned window.
+It is therefore not equal to any turned window, and the reader can reject it.
+Figure \ref{fig:windows} illustrates a window, its quarter turns and a misread copy.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{graphics/fig_windows.pdf}
+\caption{A $5$-by-$5$ window of a $6$-by-$6$ torus from the XOR family of Section \ref{sec:constructions}, its three quarter turns, and the same window with the outlined cell changed.
+Any two of the $144$ turned windows of this torus are at distance at least $5$, so the changed window is not equal to any of them.}
+\label{fig:windows}
+\end{figure}
+
+\begin{example}[A de Bruijn torus is not 4-orientable] \label{ex:debruijn}
+Let $T$ be a binary de Bruijn torus with $5$-by-$5$ windows, such as the Dothraki torus.
+Then $T$ contains each of the $2^{25}$ binary $5$-by-$5$ arrays exactly once.
+Let $W$ be the window at position $(i,j)$ and suppose that $W \neq \rho W$.
+Since $\rho W$ is a binary $5$-by-$5$ array, it is the window at some other position $(i',j')$.
+A camera at position $(i,j)$ that is rotated by a quarter turn reads $\rho W$ and reports the position $(i',j')$.
+Similarly, if one cell of $W$ is misread, then the result is a different binary $5$-by-$5$ array, which is the window at another position.
+\end{example}
+
+\begin{example}[A strong-form torus] \label{ex:strong}
+Figure \ref{fig:torus66} shows a strong-form torus $T$ of size $6$-by-$6$ with $3$-by-$3$ windows.
+It has $36$ windows and $144$ turned windows.
+The window $W$ at position $(0,0)$ and its quarter turn $\rho W$ are shown in the figure.
+The array $\rho W$ is not a window of $T$ at any position, so a reader that sees $\rho W$ can determine that it is rotated.
+In addition, any two of the $144$ turned windows are at distance at least $2$.
+By Theorem \ref{thm:exact3}, no strong-form torus with $3$-by-$3$ windows has more cells than $T$.
+\end{example}
+
+\begin{figure}[htbp]
+    \centering
+    \begin{subfigure}{0.4\textwidth}
+        \centering
+\begin{verbatim}
+001010
+011000
+001110
+110101
+111100
+110001
+\end{verbatim}
+        \caption{The torus $T$.}
+        \label{fig:torus66_text}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}{0.25\textwidth}
+        \centering
+\begin{verbatim}
+001
+011
+001
+\end{verbatim}
+        \caption{The window $W$ at $(0,0)$.}
+        \label{fig:torus66_window}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}{0.25\textwidth}
+        \centering
+\begin{verbatim}
+111
+010
+000
+\end{verbatim}
+        \caption{Its quarter turn $\rho W$.}
+        \label{fig:torus66_turn}
+    \end{subfigure}
+\caption{A strong-form binary torus $T$ of size $6$-by-$6$ with $3$-by-$3$ windows.
+Any two of its $144$ turned windows differ in at least two cells.}
+\label{fig:torus66}
+\end{figure}
+
+\begin{definition}[self-locating jigsaw puzzle] \label{def:jigsaw}
+Let $p$ be a positive integer and let $P$ be an open patch with $pm$ rows and $pn$ columns.
+The \emph{self-locating jigsaw puzzle} of $P$ has $mn$ pieces arranged in $m$ rows and $n$ columns.
+The \emph{back} of the piece in row $r$ and column $c$ carries the $p$-by-$p$ subarray of $P$ whose top-left cell is $P[pr][pc]$, which we call the \emph{block} of the piece.
+The \emph{front} of the piece carries the corresponding part of a picture.
+\end{definition}
+
+In the puzzle that we built, $p = 10$, $m = 7$ and $n = 5$ (Section \ref{sec:jigsaw}).
+Its pieces have interlocking knobs, so the cells on a piece are the cells of its block with some cells added or removed along each side.
+
+A piece is turned over to view its back.
+As a result, column $c$ of the back corresponds to column $n-1-c$ of the front, and a quarter turn of the back corresponds to the opposite quarter turn of the front.
+
+\begin{lemma} \label{lem:cut}
+Let $T$ be a strong-form torus of size $R$-by-$C$.
+Every open patch with at most $R$ rows and at most $C$ columns that is cut from $T$ is strong-form.
+\end{lemma}
+
+\begin{proof}
+Each window of the patch is a window of $T$, and different windows of the patch are at different positions of $T$ because the patch has at most $R$ rows and at most $C$ columns.
+Therefore the turned windows of the patch are distinct turned windows of $T$, and any two of them are at distance at least $2$.
+\end{proof}
+
+\subsection{Limitations}
+\label{sec:preliminaries_limitations}
+
+This study has the following limitations.
+We consider only binary patterns with square windows.
+We consider only rotations by quarter turns.
+A reader must first locate the grid in the image and correct for perspective, which reduces an arbitrary rotation in the image plane to one of four quarter turns.
+A distance of $2$ allows one incorrect cell to be detected but not corrected, and it provides no guarantee when two or more cells are incorrect.
+The exact results for $3$-by-$3$ windows are computational.
+They were confirmed by two complete methods that share no code, but the unsatisfiable cases were not checked with independent proof certificates.
+The lower bounds for $4$-by-$4$ and $5$-by-$5$ windows come from a single search method with a small number of random seeds.
+The simulated experiments use one random seed each.
+The jigsaw puzzle is printed on card stock and cut by hand, and the experiment with the robot was not completed.
+
+
+\section{Upper Bounds}
+\label{sec:bounds}
+
+In this section we prove Theorem \ref{thm:bound}.
+The proof bounds the size of a set of binary $u$-by-$u$ arrays that are pairwise at distance at least $2$ and that contains no array equal to its own half turn.
+We also show that the bound is attained by such a set of arrays, although it is not always attained by a torus.
+
+\subsection{Counting Turned Windows}
+\label{sec:bounds_counting}
+
+Throughout this section $N = u^2$ is the number of cells of a window.
+Let $F_u$ be the set of binary $u$-by-$u$ arrays $W$ with $\rho^2 W \neq W$.
+The half turn $\rho^2$ divides the $N$ cells into pairs of cells that it exchanges, together with the centre cell when $u$ is odd.
+An array is equal to its own half turn exactly when the two cells of every pair are equal.
+There are $2^{\lceil N/2 \rceil}$ such arrays, and so $|F_u| = 2^N - 2^{\lceil N/2 \rceil}$.
+For example, $|F_5| = 2^{25} - 2^{13} = 33{,}546{,}240$.
+Figure \ref{fig:pairing} shows the pairs of cells for $u = 3$ and the map $\varphi$ that is used in the proof for odd $u$.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=6mm, y=6mm, font=\small]
+% (a) cells exchanged by the half turn
+\foreach \r/\c/\l in {0/0/a, 0/1/b, 0/2/c, 1/0/d, 1/1/{}, 1/2/d, 2/0/c, 2/1/b, 2/2/a} {
+  \draw (\c, -\r) rectangle ++(1, -1);
+  \node at (\c+0.5, -\r-0.5) {$\l$};
+}
+\fill (1.5, -1.5) circle (1.5pt);
+\node[below] at (1.5, -3.1) {(a)};
+% (b) an array W
+\begin{scope}[xshift=36mm]
+\foreach \r/\c/\v in {0/0/0, 0/1/0, 0/2/1, 1/0/0, 1/1/1, 1/2/1, 2/0/0, 2/1/0, 2/2/0} {
+  \ifnum\v=1 \fill (\c, -\r) rectangle ++(1, -1); \fi
+  \draw (\c, -\r) rectangle ++(1, -1);
+}
+\node[below] at (1.5, -3.1) {(b) $W$};
+\end{scope}
+% (c) the array phi W
+\begin{scope}[xshift=72mm]
+\foreach \r/\c/\v in {0/0/0, 0/1/0, 0/2/1, 1/0/0, 1/1/0, 1/2/1, 2/0/0, 2/1/0, 2/2/0} {
+  \ifnum\v=1 \fill (\c, -\r) rectangle ++(1, -1); \fi
+  \draw (\c, -\r) rectangle ++(1, -1);
+}
+\draw[line width=1.2pt, orange!80!black] (1, -1) rectangle ++(1, -1);
+\node[below] at (1.5, -3.1) {(c) $\varphi W$};
+\end{scope}
+\draw[-{Stealth[length=2mm]}] (9.4, -1.5) -- node[above] {$\varphi$} (11.6, -1.5);
+\end{tikzpicture}
+\caption{(a) The half turn of a $3$-by-$3$ array exchanges the two cells with the same letter and fixes the centre cell.
+(b) An array $W$ in $F_3$, where black cells are ones.
+(c) The array $\varphi W$, in which the outlined centre cell is changed.
+The arrays $W$ and $\varphi W$ are at distance $1$.}
+\label{fig:pairing}
+\end{figure}
+
+\begin{lemma}[Burns and Mitchell {\cite[Lemma~19]{burns1993coding}}] \label{lem:bm}
+A 4-orientable binary torus with $u$-by-$u$ windows has at most $|F_u|/4$ cells.
+\end{lemma}
+
+\begin{proof}
+If a window $W$ satisfied $\rho^2 W = W$, then the turned windows $W$ and $\rho^2 W$ at the same position would be equal, which contradicts Definition \ref{def:orient}.
+Hence the $4RC$ turned windows are pairwise distinct elements of $F_u$.
+\end{proof}
+
+Burns and Mitchell state this bound for general alphabets and window shapes.
+For $5$-by-$5$ windows it gives $RC \leq 8{,}386{,}560$.
+
+\begin{proof}[Proof of Theorem \ref{thm:bound} for odd $u$]
+Let $\varphi$ be the map that changes the centre cell of a $u$-by-$u$ array.
+The centre cell is fixed by every quarter turn, so $\varphi$ commutes with $\rho$.
+If $\varphi W$ were equal to its own half turn, then $\varphi \rho^2 W = \rho^2 \varphi W = \varphi W$ and so $\rho^2 W = W$.
+Hence $\varphi$ maps $F_u$ to $F_u$.
+It is an involution without fixed points, and so it divides $F_u$ into $|F_u|/2$ pairs $\{W, \varphi W\}$ of arrays at distance $1$.
+The turned windows of a strong-form torus are distinct elements of $F_u$ at pairwise distance at least $2$, so each pair contains at most one of them.
+Therefore $4RC \leq |F_u|/2 = 2^{N-1} - 2^{(N-1)/2}$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem \ref{thm:bound} for even $u$]
+Consider the graph on $F_u$ in which two arrays are adjacent when they are at distance $1$.
+The turned windows of a strong-form torus form an independent set in this graph.
+The graph is bipartite, with one side $E$ that contains the arrays with an even number of ones and another side $O$ that contains the arrays with an odd number of ones.
+When $u$ is even the half turn fixes no cell, so every array that is equal to its own half turn has an even number of ones.
+Hence $O$ contains all $2^{N-1}$ arrays with an odd number of ones, and every array in $E$ has all $N$ of its neighbours in $O$.
+Every array in $O$ has at most $N$ neighbours in $E$.
+Let $S \subseteq E$ and let $\Gamma(S)$ be the set of neighbours of $S$.
+The $N|S|$ edges that leave $S$ end in $\Gamma(S)$, and each vertex of $\Gamma(S)$ receives at most $N$ of them, so $|\Gamma(S)| \geq |S|$.
+By Hall's theorem \cite{hall1935representatives} there is a matching that covers $E$.
+This matching has $|E|$ edges, and $|O| - |E|$ arrays in $O$ are not on any of its edges.
+An independent set contains at most one of the two arrays on each edge of the matching, so it has at most $|E| + (|O| - |E|) = |O| = 2^{N-1}$ elements.
+Therefore $4RC \leq 2^{N-1}$, which gives $RC \leq 2^{N-3}$.
+\end{proof}
+
+As a check by computation, for $2$-by-$2$, $3$-by-$3$ and $4$-by-$4$ windows we found the largest independent set in the graph above by bipartite matching.
+In each case its size is four times the bound of Theorem \ref{thm:bound}.
+
+\subsection{The Bound Is Attained by Sets of Arrays}
+\label{sec:bounds_tight}
+
+We call a set of binary $u$-by-$u$ arrays a \emph{window code} if it is contained in $F_u$, it is closed under the quarter turn, and its arrays are pairwise at distance at least $2$.
+The turned windows of a strong-form torus form a window code with $4RC$ arrays.
+
+\begin{remark} \label{rem:tight}
+For odd $u$, the arrays in $F_u$ with an even number of ones form a window code with exactly $|F_u|/2$ arrays.
+For even $u$, the arrays with an odd number of ones form a window code with $2^{N-1}$ arrays.
+We confirmed both counts by enumeration for $3$-by-$3$ and $4$-by-$4$ windows.
+Therefore no argument that uses only the set of turned windows can improve Theorem \ref{thm:bound}.
+For window codes, adding distance $2$ to orientability costs a factor of $2$ when $u$ is odd and a factor of $2 - 2^{1-N/2}$ when $u$ is even, and no more.
+A better bound for tori must use the fact that neighbouring windows share most of their cells.
+In one dimension this is the setting of universal cycles for restricted sets of strings, such as de Bruijn sequences for binary strings of fixed weight \cite{ruskey2012bruijn}.
+In two dimensions we do not know of a torus whose turned windows are exactly the window code above.
+\end{remark}
+
+\subsection{Tori Whose Windows Have the Same Parity}
+\label{sec:bounds_parity}
+
+The \emph{parity} of an array is the parity of its number of ones.
+The window codes in Remark \ref{rem:tight} contain arrays of one parity only.
+The following lemma shows that a torus whose windows all have the same parity must satisfy a divisibility condition.
+
+\begin{lemma} \label{lem:parity}
+Let $u$ be an odd prime and let $T$ be an $R$-by-$C$ torus whose $u$-by-$u$ windows are pairwise distinct, where neither $R$ nor $C$ is $1$ or $u$.
+If all windows of $T$ have the same parity, then $u$ divides both $R$ and $C$.
+\end{lemma}
+
+\begin{proof}
+Let $\sigma(i,j)$ be the parity of $W_{i,j}$.
+The windows at $(i,j)$ and $(i+1,j)$ share $u-1$ rows, so $\sigma(i,j) + \sigma(i+1,j)$ is the parity of the sum of the $u$ entries $d_i[j], \ldots, d_i[j+u-1]$ of the row $d_i = T[i] \oplus T[i+u]$.
+Since all windows have the same parity, this sum is even for every $j$, and so $d_i[j] = d_i[j+u]$.
+Suppose that $u$ does not divide $C$.
+Then $d_i$ has periods $u$ and $C$, and since $u$ is prime it is constant.
+A sum of $u$ equal entries is even only if the entries are $0$, because $u$ is odd.
+Hence $d_i = 0$ and row $i$ of $T$ is equal to row $i+u$ for every $i$.
+If $u$ does not divide $R$, then all rows of $T$ are equal and $W_{i,j} = W_{i+1,j}$.
+If $u$ divides $R$, then $R \neq u$ gives $W_{i,j} = W_{i+u,j}$ at a different position.
+In both cases two windows are equal, which is a contradiction.
+Therefore $u$ divides $C$, and the same argument applied to columns shows that $u$ divides $R$.
+\end{proof}
+
+By Lemma \ref{lem:parity}, a strong-form torus with $5$-by-$5$ windows of the same parity, and with neither side equal to $1$ or $5$, has at most $4{,}193{,}275$ cells, which is the largest multiple of $25$ below the bound of Theorem \ref{thm:bound}.
+We do not know whether the largest strong-form tori must have windows of the same parity.
+For $3$-by-$3$ windows this is not the case: the $6$-by-$6$ torus in Figure \ref{fig:torus66} has the maximum number of cells, and its windows at positions $(0,0)$ and $(0,1)$ have different parities.
+
+The corresponding statement in one dimension is much stronger.
+If every window of length $n$ of a cyclic binary sequence has the same parity, then consecutive windows give $x_i = x_{i+n}$, so the sequence has at most $n$ distinct windows.
+In two dimensions the same argument only forces the divisibility condition of Lemma \ref{lem:parity}.
+
+
+\section{Exact Results for 3-by-3 Windows}
+\label{sec:exact}
+
+In this section we prove Theorem \ref{thm:exact3}.
+The strong-form upper bound for $3$-by-$3$ windows is $60$ cells, so there are $134$ sizes $R$-by-$C$ with $R \leq C$ and $RC \leq 60$.
+The transpose of a strong-form torus is strong-form, so it is sufficient to consider $R \leq C$.
+We decided each size with a SAT encoding and again with a separate exhaustive search.
+The two methods agree on all $134$ sizes.
+
+\subsection{Methods}
+\label{sec:exact_methods}
+
+\subparagraph*{SAT encoding.}
+Each cell of the torus is a Boolean variable.
+Consider two turned windows and a cell position $p$ of the window.
+The two turned windows read torus cells $c$ and $c'$ at $p$.
+If $c = c'$, then they agree at $p$, and this is how the overlap of windows enters the encoding.
+Otherwise they differ at $p$ exactly when $x_c \oplus x_{c'}$ is true.
+One auxiliary variable for each unordered pair of cells encodes this exclusive or, and it is shared by every pair of turned windows that needs it.
+Let $D$ be the set of positions at which the two turned windows read different cells.
+The requirement that they differ in at least two positions of $D$ is written as $|D|$ clauses, one for each $p \in D$, which say that some position of $D$ other than $p$ differs.
+If $|D| \leq 1$, then the size is unsatisfiable immediately.
+Complementing every cell preserves all distances, so the first cell is fixed to $0$.
+We solve the instances with CaDiCaL 1.5.3\footnote{\url{https://github.com/arminbiere/cadical}} through PySAT \cite{ignatiev2018pysat}.
+
+\subparagraph*{Exhaustive search.}
+A depth-first search fills the torus one line at a time along its short side, with the first cell fixed to $0$.
+It checks each turned window as soon as its last cell is set, and it backtracks if the turned window is equal to, or at distance $1$ from, a turned window that is already complete.
+The search is compiled with Numba \cite{lam2015numba}.
+It builds its own list of the cells that each turned window reads, and it shares no code with the SAT encoding.
+A unit test checks that the two lists agree.
+
+\subparagraph*{A second encoding.}
+As a further check we wrote a second SAT encoding with new auxiliary variables for every pair of turned windows, a sequential-counter cardinality constraint, no symmetry breaking, and the Glucose 4 solver \cite{audemard2009predicting}.
+It is slower, and it was run on $56$ of the $58$ sizes with at most $30$ cells (the sizes $3$-by-$10$ and $5$-by-$6$ were not run).
+It agrees with the other two methods on all $56$ sizes.
+
+The hardest case for the first SAT encoding was the unsatisfiable size $6$-by-$10$, which took $398$ seconds.
+The exhaustive search needed less than a second for each size and visited at most $5{,}728{,}261$ search nodes.
+
+\subsection{Results}
+\label{sec:exact_results}
+
+Theorem \ref{thm:exact3} is a computational result.
+Its proof is the agreement of the two complete methods on all $134$ sizes, together with stored tori for the eight satisfiable sizes, each of which was checked again by a separate verifier.
+The unsatisfiable cases were not checked with independent proof certificates.
+Figure \ref{fig:exact3x3} shows the result for each size, and Figure \ref{fig:torus66} shows a torus of the maximum size.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{graphics/fig_exact3x3.pdf}
+\caption{Results for $3$-by-$3$ windows.
+Each marker is a size $R$-by-$C$ with $R \leq C$.
+(a) 4-orientable tori: every size with $R \geq 3$ and $RC \leq 81$ exists, and some larger sizes exist or were not decided within the time limit.
+(b) Strong-form tori: all $134$ sizes with $RC \leq 60$ were decided, and eight of them exist.
+The solid curves are the upper bounds $RC = 120$ and $RC = 60$.
+Sizes without a marker were not tried.}
+\label{fig:exact3x3}
+\end{figure}
+
+Existence is not monotone in the size.
+The size $3$-by-$9$ ($27$ cells) admits a strong-form torus, but the sizes $3$-by-$7$, $3$-by-$8$, $3$-by-$10$ and $3$-by-$11$ do not.
+No strong-form torus with $4$ or $5$ rows exists with at most $60$ cells, and $6$ rows are possible only for the size $6$-by-$6$.
+
+\subparagraph*{Comparison with 4-orientable tori.}
+With the same SAT encoding and distance $1$, every size with $3 \leq R \leq C$ and $RC \leq 81$ admits a 4-orientable torus.
+There are $71$ such sizes.
+Above $81$ cells we tried the sizes with $84$ cells and the size $5$-by-$17$ with a limit of $40$ to $50$ seconds each.
+The sizes $4$-by-$21$, $6$-by-$14$ and $5$-by-$17$ ($85$ cells) admit 4-orientable tori, and the sizes $3$-by-$28$ and $7$-by-$12$ were not decided.
+Fourteen further sizes from $87$ to $116$ cells were not decided within $40$ seconds each, and the two sizes with $120$ cells, $10$-by-$12$ and $5$-by-$24$, were not decided within $25$ minutes each.
+Therefore the largest 4-orientable torus with $3$-by-$3$ windows has between $85$ and $120$ cells, which is at least $70.8\%$ of its upper bound.
+The largest strong-form torus has $36$ cells, which is exactly $60\%$ of its upper bound.
+The distance condition divides the upper bound by $2$, from $120$ to $60$, but it divides the maximum size by a factor between $85/36 \approx 2.36$ and $120/36 \approx 3.33$.
+
+\subsection{Strips and Open Patches}
+\label{sec:exact_strips}
+
+We now compare tori with arrays that are not fully periodic, in order to find where the additional loss occurs.
+An \emph{open strip} of width $w$ and length $L$ is a binary array with $L$ rows and $w$ columns that wraps around its columns but not its rows.
+Its windows are the $3$-by-$3$ windows that fit inside its $L$ rows.
+The first $L$ rows of a torus with $w$ columns and at least $L$ rows form an open strip, and the windows of the strip are windows of the torus at distinct positions.
+Hence, if no strong-form open strip of width $w$ and length $L$ exists, then no strong-form torus with $w$ columns and at least $L$ rows exists.
+We ran the exhaustive search on open strips and on open patches.
+
+\begin{proposition} \label{prop:strips}
+For $3$-by-$3$ windows, there is no strong-form open strip of width $1$ and length $5$, of width $2$ and length $7$, of width $3$ and length $17$, of width $4$ or $5$ and length $7$, of width $6$ and length $9$, of width $7$ or $8$ and length $6$, or of width $9$ and length $7$.
+There are 4-orientable open strips of widths $3$, $4$ and $5$ and length $20$.
+There are strong-form open patches of sizes $8$-by-$8$, $9$-by-$8$ and $20$-by-$4$.
+\end{proposition}
+
+Proposition \ref{prop:strips} is also a computational result of the exhaustive search, without proof certificates.
+The $9$-by-$8$ patch was found a second time by an independent program and was checked directly.
+The open $9$-by-$8$ patch has $168$ turned windows that are pairwise at distance at least $2$.
+This is $70\%$ of the $240$ arrays in the window code of Remark \ref{rem:tight}, and it is more than the $144$ turned windows of a strong-form torus with $36$ cells.
+The open $20$-by-$4$ patch has $144$ turned windows.
+In contrast, the open strip of width $4$ cannot reach length $7$, at which it would have only $80$ turned windows, and open strips fail early at every width that we tried.
+These results support the explanation that the additional loss in Question \ref{quest:cost} is caused by periodicity: the loss appears as soon as the pattern wraps around, even in one direction.
+The upper bound already excludes every strong-form torus with more than $60$ cells, so Proposition \ref{prop:strips} does not add sizes to Theorem \ref{thm:exact3}.
+
+Lemma \ref{lem:parity} suggests one reason.
+The stored tori of sizes $3$-by-$6$, $3$-by-$9$ and $3$-by-$12$ have windows of the same parity, and the open strips of widths $3$ and $6$ reach the greatest lengths.
+Arithmetic conditions of this kind, which are forced by periodicity, may account for part of the loss.
+This is an observation about the tori that we found and not a theorem, since the $6$-by-$6$ torus has windows of both parities.
+
+
+\section{Constructions}
+\label{sec:constructions}
+
+Exact search is not feasible for $5$-by-$5$ windows.
+In this section we first describe two algebraic families of strong-form tori, and then the local search that produced the torus in Theorem \ref{thm:exist5}.
+
+\subsection{Algebraic Families}
+\label{sec:constructions_families}
+
+In this subsection we describe two families of strong-form tori with $5$-by-$5$ windows that have simple decoders.
+Both are built from two binary label sequences, $A = (a_i)$ of period $R$ and $B = (b_j)$ of period $C$.
+Within each family the search space is the pair $(A,B)$, which allows the maximum size in the family to be determined.
+
+\subparagraph*{The XOR family.}
+Let $T[i][j] = a_i \oplus b_j$.
+This is the product construction of Bruckstein et al.\ \cite{bruckstein2012simple}.
+Every window has the form $W[a][b] = x_a \oplus y_b$ for two binary words $x$ and $y$ of length $5$, and the pairs $(x,y)$ and $(\bar{x},\bar{y})$ give the same window, so the family has $2^{10}/2 = 512$ possible windows.
+A quarter turn maps the window of $(x,y)$ to the window with entries $y_{4-a} \oplus x_b$, so the set of $512$ windows is closed under quarter turns.
+Exactly $32$ of them are equal to their own half turn.
+
+\begin{theorem} \label{thm:xor}
+In a 4-orientable torus of the XOR family with $5$-by-$5$ windows, any two turned windows are at distance at least $5$, and the torus has at most $120$ cells.
+The largest such torus has $36$ cells.
+\end{theorem}
+
+\begin{proof}
+Two different windows of the family differ by an array with entries $p_a \oplus q_b$.
+If $p$ has $s$ ones and $q$ has $t$ ones, then this array has $s(5-t) + (5-s)t$ ones, and the smallest nonzero value of this expression is $5$.
+The turned windows are distinct windows of the family that are not equal to their own half turn, so $4RC \leq 512 - 32$.
+The last statement is a computational result.
+We decided all $306$ sizes with $RC \leq 120$ with a SAT encoding on the label sequences.
+Exactly four sizes admit a 4-orientable torus, namely $1$-by-$6$, $4$-by-$6$, $5$-by-$6$ and $6$-by-$6$.
+\end{proof}
+
+An example of size $6$-by-$6$ is given by $A = 000001$ and $B = 001011$, and the minimum distance between its turned windows is exactly $5$.
+Figure \ref{fig:windows} shows a window of a torus of this family.
+The $16$-by-$32$ array of Bruckstein et al.\ contains all $512$ windows of the family, so it is not 4-orientable.
+
+\subparagraph*{The checkerboard interleave.}
+Construction E of Burns and Mitchell obtains 4-orientable arrays by storing both labels in every cell, which requires four symbols \cite{burns1993coding}.
+A binary torus can instead alternate between the two labels.
+For even $R$ and $C$, the \emph{checkerboard interleave} of $A$ and $B$ is the torus with
+\[
+  T[i][j] = \begin{cases} a_i & \text{if } i + j \text{ is even,} \\ b_j & \text{if } i + j \text{ is odd.} \end{cases}
+\]
+Figure \ref{fig:interleave} shows an example.
+In a $5$-by-$5$ window the cells are divided into two classes by the parity of $a+b$, and a quarter turn maps each class to itself.
+In one class the value of a cell depends only on its row, and in the other class it depends only on its column.
+We say that a turned window has \emph{type 0} if the class with $a+b$ even is the one that depends on the row.
+A turned window of type 0 is described by two words of length $5$, which are the row labels of its even class and the column labels of its odd class.
+Each of them is a window of $A$ or of $B$, read forwards or backwards.
+We call this pair of words the \emph{descriptor} of the turned window.
+We say that the label sequences are \emph{admissible} if no window of length $5$ of $A$ or of $B$ is one of $00000$, $11111$, $01010$ and $10101$.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{graphics/fig_interleave.pdf}
+\caption{The checkerboard interleave.
+(a) Cell $(i,j)$ contains the row label $a_i$ when $i+j$ is even and the column label $b_j$ when $i+j$ is odd.
+(b) The result for admissible labels for every even size with $4 \leq R \leq C$ and $RC \leq 392$.
+Every size with more than $280$ cells is impossible.}
+\label{fig:interleave}
+\end{figure}
+
+\begin{theorem} \label{thm:interleave}
+Let $T$ be the checkerboard interleave of admissible label sequences $A$ and $B$, with $5$-by-$5$ windows.
+\begin{enumerate}
+  \item $T$ is 4-orientable if and only if the $2RC$ descriptors of its turned windows of type 0 are pairwise distinct.
+  \item If $T$ is 4-orientable, then $T$ is strong-form.
+  \item If $T$ is 4-orientable, then $RC \leq 392$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+Suppose that two turned windows of different types agree on one class of cells.
+Then this class is constant along rows in one of them and constant along columns in the other, and by following the cells of the class we find that its label word has the form $xyxyx$.
+Every label word of a turned window is a window of $A$ or of $B$ read forwards or backwards, and the set of four excluded words is closed under reversal, so this is impossible.
+Hence turned windows of different types differ on both classes, and they are at distance at least $2$.
+Within one type, a turned window determines its descriptor and the descriptor determines the turned window.
+Each label fills two or three cells of its class, so turned windows of the same type with different descriptors differ in at least two cells.
+A quarter turn exchanges the two types, so distinct descriptors of type 0 also give distinct turned windows of type 1.
+This proves the first two statements.
+For the third statement, each label word is one of the $32 - 4 = 28$ admissible words, so the $2RC$ distinct descriptors are among $28 \cdot 28 = 784$ pairs.
+\end{proof}
+
+As a check, the criterion in the first statement agrees with a direct test of 4-orientability on $360$ random pairs of label sequences, and every 4-orientable torus among them is strong-form.
+
+\begin{theorem} \label{thm:interleave_max}
+The largest 4-orientable checkerboard interleave with admissible labels and $5$-by-$5$ windows has $280$ cells.
+It is attained by the $14$-by-$20$ torus with $A = 01001111000011$ and $B = 10111010001001101100$.
+\end{theorem}
+
+Theorem \ref{thm:interleave_max} is a computational result, in which the SAT encoding requires the labels to be admissible.
+A sequence of period $2$ is not admissible, so $R \geq 4$, and by transposition we may assume $R \leq C$.
+Each of the $41$ sizes with $R \neq 6$, $4 \leq R \leq C$, $RC > 280$ and $2RC \leq 784$ is unsatisfiable.
+The sizes with $6$ rows were too slow to solve directly.
+For each number of columns $C$ from $46$ to $64$ we divided the problem according to the row sequence $A$ of period $6$, up to a shift of $A$ by two rows and up to complementing all cells, and all six resulting classes are unsatisfiable for every $C$.
+As for $3$-by-$3$ windows, existence is not monotone: the size $6$-by-$44$ exists, but the sizes $6$-by-$42$ and $6$-by-$46$ do not.
+
+The restriction to admissible labels matters.
+Consider the $14$-by-$22$ interleave with
+\[ A = 11110010110000 \quad\text{and}\quad B = 1101000101011101100100, \]
+in which $B$ contains $01010$ and $10101$.
+It is strong-form and has $308$ cells.
+It was found by a SAT encoding without the restriction, and our verifier confirms it.
+Without the restriction, counting turned windows by type and by two words of length $5$ gives $4RC \leq 2 \cdot 32 \cdot 32$, so $RC \leq 512$.
+The maximum size of an unrestricted interleave is therefore between $308$ and $512$.
+
+The interleave has a short decoder for admissible labels.
+The decoder tests whether the even class of the array that was read is constant along rows, and if it is not, it turns the array by a quarter turn.
+It then reads the two label words and looks up the descriptor in a table with at most $784$ entries, which gives the position and the rotation.
+An array whose classes are not constant in either orientation is rejected.
+This follows the approach of decoders for perfect maps, in which decoding is reduced to the component sequences \cite{mitchell1994decoding}.
+We describe this decoder but we did not implement it.
+The experiments in Section \ref{sec:experiments} use a table of all turned windows for every pattern.
+
+Both families are far smaller than the upper bound of $4{,}193{,}280$ cells and than the tori that are found by local search.
+Their advantage is the simple decoder.
+
+\subsection{Local Search for Larger Windows}
+\label{sec:constructions_search}
+
+In this subsection we describe the local search that produced the torus in Theorem \ref{thm:exist5} and the lower bounds for $4$-by-$4$ and $5$-by-$5$ windows in Table \ref{tab:sizes}.
+The search is run with the same method and the same budget for strong-form tori and for 4-orientable tori, so that the two can be compared.
+The sizes that it reaches are lower bounds on the maxima.
+The sizes at which it fails are not upper bounds.
+
+\subparagraph*{Method.}
+The state of the search is a torus, together with the code of every turned window (the window written as an integer of $u^2$ bits) and a table that counts the turned windows with each code.
+The \emph{energy} is the number of unordered pairs of turned windows that are too close: pairs with equal codes, and for strong-form tori also pairs whose codes differ in one bit.
+A torus is a solution exactly when its energy is zero.
+Changing one cell changes the codes of $4u^2$ turned windows by one bit each, and the change in energy is computed exactly by removing each of them from the table and adding it again with its new code.
+A move selects a turned window that is in a pair that is too close, changes one of its cells at random, and is accepted by the Metropolis rule at a fixed temperature of $0.5$.
+Only the table of codes is stored, so tori with millions of cells can be searched.
+The list of turned windows that are in conflict is rebuilt from the table every $50{,}000$ moves.
+Without this step, one run at size $256$-by-$256$ stopped at energy $8$ after $20$ million moves.
+Each run starts from a uniformly random torus of the given size and seed.
+The budget is $3$ million moves per run for $4$-by-$4$ windows (seeds $0$ to $4$) and $30$ million moves per run for $5$-by-$5$ windows (seed $0$, and seed $1$ where stated).
+The temperature was not tuned separately for the two kinds of tori.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}llllr@{}}
+\toprule
+Window & Kind & Largest size solved & Smallest larger size not solved & Of bound \\
+\midrule
+$4$-by-$4$ & 4-orientable & $64$-by-$64$ ($3$ of $5$ seeds) & $72$-by-$72$ (energies $16$ to $52$) & $25\%$ \\
+$4$-by-$4$ & strong-form & $21$-by-$21$ ($1$ of $5$ seeds) & $22$-by-$22$ (energies $8$ to $18$) & $5.4\%$ \\
+$5$-by-$5$ & 4-orientable & $1152$-by-$1152$ ($1$ of $1$ seed) & $1280$-by-$1280$ (energy $660$) & $15.8\%$ \\
+$5$-by-$5$ & strong-form & $256$-by-$256$ ($2$ of $2$ seeds) & $272$-by-$272$ (energies $20$ and $2$) & $1.6\%$ \\
+\bottomrule
+\end{tabular}
+\caption{Local search on square tori with the same budget for both kinds of tori.
+The energy is the number of pairs of turned windows that are too close when the budget is used up.
+The last column is the number of cells of the largest size solved as a percentage of the upper bound in Table \ref{tab:sizes}.}
+\label{tab:search}
+\end{table}
+
+\subparagraph*{Results.}
+Table \ref{tab:search} and Figure \ref{fig:search} show the results.
+For $5$-by-$5$ windows the search found strong-form tori of size $256$-by-$256$ with both seeds, after $728{,}102$ and $15.6$ million moves.
+The run with seed $0$ was recorded with a budget of $10$ million moves, and a repetition with $30$ million moves gave the same torus.
+The search failed at size $272$-by-$272$ with both seeds.
+One of these runs ended with energy $2$, which corresponds to a single window that is equal to its own half turn.
+Without the distance condition the search solved size $1152$-by-$1152$ and failed at size $1280$-by-$1280$.
+For $4$-by-$4$ windows it solved size $21$-by-$21$ with the distance condition and size $64$-by-$64$ without it.
+Every torus that was found was checked again by a verifier that computes all turned windows with separate code.
+This proves Theorem \ref{thm:exist5}.
+
+With the same search budget, the largest strong-form torus found is approximately $9$ times smaller than the largest 4-orientable torus found for $4$-by-$4$ windows, and approximately $20$ times smaller for $5$-by-$5$ windows.
+Since the search was run only at certain sizes, the ratios that are consistent with the runs are $8.5$ to $11.8$ for $4$-by-$4$ windows and $18$ to $25$ for $5$-by-$5$ windows.
+The upper bounds differ only by a factor of $2$.
+These ratios are properties of the search and are not bounds on the true maxima.
+An equal number of moves favours the smaller strong-form tori ($458$ moves per cell at size $256$-by-$256$ and $23$ moves per cell at size $1152$-by-$1152$), so the ratios are more likely to be underestimates than overestimates.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{graphics/fig_search.pdf}
+\caption{The sizes at which the local search stops, measured by the occupied fraction of the codes that each turned window excludes.
+Each marker is one run (dots are solved, crosses ended with pairs that are too close), and each row is labelled with its largest solved size.
+The grey band in each row covers the range between the largest solved size and the smallest size that was not solved.
+Some runs with smaller budgets from earlier experiments are included.}
+\label{fig:search}
+\end{figure}
+
+\subparagraph*{Where the search stops.}
+In a strong-form torus, each turned window excludes its own code and the $u^2$ codes that differ from it in one bit, a total of $1 + u^2$ codes.
+In a 4-orientable torus it excludes only its own code.
+Let the \emph{density} of a torus be $4RC/2^{u^2}$, which is the fraction of all codes that are in use.
+Between the largest solved size and the smallest unsolved size, the density multiplied by the number of excluded codes is between $0.16$ and $0.20$ ($5$-by-$5$) and between $0.25$ and $0.32$ ($4$-by-$4$) for 4-orientable tori, and between $0.20$ and $0.23$ ($5$-by-$5$) and between $0.46$ and $0.50$ ($4$-by-$4$) for strong-form tori.
+The search therefore stops when between a sixth and a half of the codes excluded by each turned window are in use by other turned windows.
+This is a description of two window sizes and one search method, and it is not an explanation.
+
+
+\section{A Self-Locating Jigsaw Puzzle}
+\label{sec:jigsaw}
+
+In this section we describe the jigsaw puzzle, the two decoders, and the system that reads a piece.
+The puzzle was printed and cut, and the software was written and tested on rendered images.
+The measurements with the robot are discussed in Section \ref{sec:experiments}.
+
+\subsection{The Puzzle}
+\label{sec:jigsaw_puzzle}
+
+The puzzle has $m = 7$ rows and $n = 5$ columns of pieces, for a total of $35$ pieces, and each piece has $p = 10$ cells on a side.
+The patch $P$ of Definition \ref{def:jigsaw} therefore has $70$ rows and $50$ columns.
+We print one additional cell of the pattern on every side of $P$, so that the cells at the edge of the sheet are complete.
+The printed back grid $G$ consists of the first $72$ rows and the first $52$ columns of the $256$-by-$256$ torus in Theorem \ref{thm:exist5}, and $P$ consists of rows $1$ to $70$ and columns $1$ to $50$ of $G$ (see Figure \ref{fig:piece}).
+By Lemma \ref{lem:cut}, the grid $G$ is strong-form for $5$-by-$5$ windows.
+We also checked this directly: $G$ has $68 \cdot 48 = 3{,}264$ windows and $13{,}056$ turned windows, and no two turned windows are at distance less than $2$.
+
+A cell has a side of $3.6$\,mm, so a piece has a side of $36$\,mm and the puzzle measures $180$\,mm by $252$\,mm, which fits on one sheet of Letter paper.
+The pieces have interlocking knobs.
+The knobs are arranged so that no piece has indentations on two opposite sides, and as a result every piece contains at least four complete $5$-by-$5$ windows.
+The puzzle is printed on both sides of one sheet of card stock and is cut by hand along lines that are printed on the picture side.
+The sheet is turned over along its long edge, so the cell in row $i$ and column $j$ of the front lies over the cell $G[i+1][50-j]$ of the back.
+The back has no border or marker other than the cells themselves.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.85\textwidth]{graphics/fig_piece.pdf}
+\caption{(a) The printed back grid $G$, which is a $72$-by-$52$ patch of the $256$-by-$256$ strong-form torus, with the boundaries of the $35$ pieces drawn without their knobs.
+The outlined piece is in the third row and the second column of the picture, which is mirrored on the back.
+(b) The $10$-by-$10$ block of this piece, which consists of rows $21$ to $30$ and columns $31$ to $40$ of $G$, and the $5$-by-$5$ window whose top-left cell is $G[24][34]$.}
+\label{fig:piece}
+\end{figure}
+
+\subsection{Decoders}
+\label{sec:jigsaw_decoders}
+
+The vision stage (Section \ref{sec:jigsaw_system}) produces an array of the cells that are visible on a piece, in the orientation of the camera up to a quarter turn.
+We consider two decoders.
+Both use a table that maps each of the $3{,}264$ windows of $G$ to its position.
+
+The \emph{single-window decoder} takes one $5$-by-$5$ array.
+For each $k \in \{0,1,2,3\}$ it turns the array back by $k$ quarter turns and looks up the result in the table.
+It accepts the array if exactly one $k$ gives a window $W_{i,j}$ of $G$, and it then reports the position $(i,j)$ and the rotation $k$.
+Otherwise it rejects the array.
+A position and a rotation determine where every visible cell of the piece lies on $G$.
+The piece that is reported is the one whose $10$-by-$10$ block contains the centroid of the visible cells.
+In the experiments the single-window decoder is applied to the first complete window of the piece in row-major order.
+
+The \emph{multi-window decoder} applies the single-window decoder to every complete $5$-by-$5$ window among the visible cells.
+It accepts the piece only if all accepted windows place the piece at the same position and rotation on $G$, if at least two windows are accepted (or one, if the piece shows only one complete window), and if at most three visible cells differ from the cells of $G$ at this placement.
+Otherwise it rejects the piece.
+This extends the consistency check of Dothraki, which compares the four overlapping windows of a $6$-by-$6$ patch \cite{schusselbauer2021dothraki}.
+
+\begin{proposition} \label{prop:reject}
+Let $G$ be strong-form and suppose that exactly one visible cell of a piece is misread.
+Then the single-window decoder rejects every window that contains the misread cell.
+The multi-window decoder either rejects the piece or reports the correct piece and rotation.
+\end{proposition}
+
+\begin{proof}
+Let $W'$ be a window of the piece that contains the misread cell.
+It is at distance $1$ from the correct turned window.
+Every other turned window of $G$ is at distance at least $2$ from the correct one, and so it is at distance at least $1$ from $W'$.
+Hence $W'$ is not a turned window of $G$ and the single-window decoder rejects it.
+A window of the piece that does not contain the misread cell is a turned window of $G$.
+Since $G$ is 4-orientable, the single-window decoder accepts it with its true position and rotation.
+Thus every accepted window gives the true placement of the piece.
+If the multi-window decoder accepts, then it uses the true placement, with which only the misread cell differs from $G$, and it reports the correct piece and rotation.
+\end{proof}
+
+\begin{example}[Reading a piece] \label{ex:piece}
+Consider the outlined piece in Figure \ref{fig:piece} and suppose that the camera sees it rotated by a quarter turn.
+The window that is outlined in Figure \ref{fig:piece}(b) is seen as $\rho W_{24,34}$.
+The single-window decoder finds it in the table only when it turns the array back by $k = 1$ quarter turn, because $G$ is 4-orientable, and it reports the position $(24,34)$ and the rotation $1$.
+The window covers rows $24$ to $28$ and columns $34$ to $38$ of $G$.
+These cells lie under rows $23$ to $27$ and columns $12$ to $16$ of the front, which belong to the piece in the third row and the second column of the picture.
+Every other complete window of the piece gives the same placement, and the multi-window decoder reports the same piece.
+If one cell of the outlined window is misread, then by Proposition \ref{prop:reject} this window is not found for any $k$, while the complete windows that do not contain the cell still agree on the placement.
+\end{example}
+
+\subsection{Reading System}
+\label{sec:jigsaw_system}
+
+Figure \ref{fig:pipeline} shows the reading system.
+A piece is held over a mat of a strong colour.
+Paper has low colour saturation and the mat and the hand do not, so the vision stage takes the largest region of low saturation in the frame as the piece.
+It estimates the direction of the grid from the directions of the image gradients, locates the grid lines, and fits a homography from cell coordinates to the image, which accounts for perspective.
+Each cell is sampled at its centre.
+A cell is treated as visible only if its whole square lies inside the piece and its centre is uniform.
+The vision stage is implemented with OpenCV.\footnote{\url{https://opencv.org}}
+The decoder returns a piece and a rotation or a rejection.
+A result is reported only when three consecutive frames give the same result, and the system reports that it cannot read the piece after $15$ frames without a result.
+The pose of the piece relative to the camera is estimated from the homography and the camera model, and it is used only for display.
+
+The reading system receives frames from the camera of the Reachy Mini through its Python SDK, and the same program can be run against rendered frames or against a simulation of the robot.
+The robot reports a result with a spoken sentence and a nod of its head, and it shakes its head when it cannot read a piece.
+The sentence is produced locally by the Piper speech synthesizer.\footnote{\url{https://github.com/OHF-Voice/piper1-gpl}}
+The robot responds to a small set of spoken commands, which are recognized locally by a Whisper speech-to-text model\footnote{\url{https://github.com/SYSTRAN/faster-whisper}} followed by keyword matching.
+A browser window displays the camera view, the estimated pose of the piece, and the pieces that have been identified.
+
+On rendered frames of $720$-by-$720$ pixels, the vision stage and the decoder take about $145$\,ms per frame on a laptop.
+On the computer inside the robot (a Raspberry Pi Compute Module 4), the same code read $20$ of $20$ rendered frames correctly at $1.5$ to $1.6$ frames per second.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  node distance=5mm and 6mm,
+  box/.style={draw, rounded corners=2pt, align=center, font=\footnotesize, minimum height=10mm, text width=19mm},
+  arr/.style={-{Stealth[length=2mm]}}]
+\node[box] (src) {Frame source\\ \scriptsize renderer, simulator\\ \scriptsize or robot camera};
+\node[box, right=of src] (vis) {Vision\\ \scriptsize find piece, fit grid,\\ \scriptsize sample cells};
+\node[box, right=of vis] (dec) {Decoder\\ \scriptsize single-window\\ \scriptsize or multi-window};
+\node[box, right=of dec] (st) {Filter\\ \scriptsize three equal\\ \scriptsize results};
+\node[box, right=of st] (out) {Output\\ \scriptsize speech, display,\\ \scriptsize log file};
+\node[box, below=of dec] (tab) {Window table\\ \scriptsize of the grid $G$};
+\draw[arr] (src) -- (vis);
+\draw[arr] (vis) -- (dec);
+\draw[arr] (dec) -- (st);
+\draw[arr] (st) -- (out);
+\draw[arr] (tab) -- (dec);
+\end{tikzpicture}
+\caption{The reading system.
+The same vision stage and decoder are used for rendered images, for the simulator and for the robot.
+A result is either a piece with its rotation or a rejection.}
+\label{fig:pipeline}
+\end{figure}
+
+
+\section{Experiments}
+\label{sec:experiments}
+
+In this section we describe the experiments that address Question \ref{quest:reader} and their results.
+The design and the predictions were fixed before the main data were collected.
+The differences between the design and the runs are listed in Section \ref{sec:experiments_design}.
+
+\subsection{Design}
+\label{sec:experiments_design}
+
+Each experiment has two factors.
+The first factor is the pattern, which is either strong-form or 4-orientable but not strong-form, with the same size.
+We call the second kind of pattern the \emph{control}.
+The second factor is the decoder, which is either the single-window decoder or the multi-window decoder.
+Each read is classified as \emph{correct}, \emph{rejected} or \emph{wrong}, where a wrong read is an accepted read that reports an incorrect piece, position or rotation.
+Table \ref{tab:experiments} lists the three experiments.
+Proportions are reported with $95\%$ Wilson score intervals \cite{wilson1927probable}.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}lllll@{}}
+\toprule
+Experiment & Patterns & Windows & Decoders & Reads \\
+\midrule
+Rendered puzzle & two $72$-by-$52$ grids & $5$-by-$5$ & both & $300$ in each of $72$ conditions \\
+Dense tori & two $6$-by-$6$ tori & $3$-by-$3$ & single-window & $300$ in each of $6$ conditions \\
+Robot & $35$ printed pieces & $5$-by-$5$ & multi-window & $1{,}400$ frames (not yet run) \\
+\bottomrule
+\end{tabular}
+\caption{The three experiments.
+In the first two experiments one pattern is strong-form and the other is a 4-orientable control of the same size.
+The printed pieces are strong-form.}
+\label{tab:experiments}
+\end{table}
+
+\subparagraph*{Rendered puzzle.}
+A renderer draws the back of a random piece with its knobs, at a random quarter turn with an additional rotation of up to $35^\circ$ in either direction, on a coloured mat with a small random perspective distortion and a lighting gradient.
+It then adds blur and pixel noise.
+The $72$ conditions are the combinations of six image scales ($8$, $10$, $12$, $16$, $22$ and $28$ pixels per cell), three levels of blur, two levels of noise, and the presence or absence of a simulated finger across the piece.
+The control pattern is the $72$-by-$52$ corner of a $256$-by-$256$ torus that is 4-orientable but not strong-form, and which was found by the same local search.
+The two patterns receive the same random draws, and the two decoders are applied to the same cells, so the comparisons are paired.
+There are $300$ reads in each condition, which gives $21{,}600$ reads for each pattern and decoder.
+
+\subparagraph*{Dense tori.}
+The second experiment is needed because the puzzle patterns are sparse.
+The grid $G$ has $13{,}056$ turned windows, which is less than $0.04\%$ of the $2^{25}$ binary $5$-by-$5$ arrays, so a misread window is rarely equal to another turned window of either pattern.
+The second experiment therefore uses two tori of size $6$-by-$6$ with $3$-by-$3$ windows, one strong-form and one control, in which the $144$ turned windows are $28\%$ of all binary $3$-by-$3$ arrays.
+Each read is one window at a uniformly random position and rotation, decoded by the single-window decoder.
+In the first condition exactly one uniformly chosen cell of the window is changed.
+In the other five conditions each cell is changed independently with probability $q \in \{0.01, 0.02, 0.05, 0.1, 0.2\}$.
+No image is rendered in this experiment.
+
+\subparagraph*{Robot.}
+In the third experiment, each of the $35$ printed pieces is held over the mat in front of the robot at eight rotations in steps of $45^\circ$, and five frames are saved for each rotation, for a total of $1{,}400$ frames.
+The frames are decoded afterwards with the multi-window decoder.
+
+\subparagraph*{Predictions.}
+We made the following predictions.
+\begin{enumerate}
+\item On a strong-form pattern, no read with at most one misread cell is wrong, for either decoder. This follows from Proposition \ref{prop:reject}.
+\item On the dense tori with exactly one changed cell, the single-window decoder produces wrong reads on the control pattern, and the multi-window decoder rejects nearly all such reads on both patterns.
+\item On the rendered puzzle, wrong reads are rare for both patterns and both decoders.
+\item On the robot, the proportions of correct, rejected and wrong reads lie within the $95\%$ Wilson score intervals of the rendered proportions at the same number of pixels per cell.
+\end{enumerate}
+
+\subparagraph*{Differences from the design.}
+The outline of this study planned $20{,}000$ reads per condition, a puzzle with $40$ pieces, and dense reads of $4$-by-$4$ patches that would be decoded with both decoders.
+The runs use $300$ reads per condition and $35$ pieces, and the dense tori were decoded with the single-window decoder only.
+Consequently the second half of prediction 2 was not tested.
+The five values of $q$ were chosen when the experiment was implemented and were not part of the design.
+
+\subsection{Pilot}
+\label{sec:experiments_preliminary}
+
+Before the puzzle was built, we tested a prototype of a four-window decoder on an earlier design of the puzzle with $40$ pieces of $6$-by-$6$ cells, whose back was a $30$-by-$48$ patch of the torus.
+There are $40 \cdot 4 \cdot 36 = 5{,}760$ ways to choose a piece, a rotation and one misread cell, and the decoder rejected all of them.
+We repeated the test on three random $30$-by-$48$ patches that are 4-orientable but not strong-form.
+These patches contain $4$, $12$ and $4$ pairs of turned windows at distance $1$, respectively.
+The four-window decoder again rejected all $5{,}760$ single misreads on each patch, and a single-window decoder reported a wrong position for at most $1$ of $4{,}000$ misread windows.
+Therefore the puzzle alone was not expected to separate the two patterns, which is the reason for the experiment on dense tori.
+
+\subsection{Results for the Rendered Puzzle}
+\label{sec:experiments_puzzle}
+
+Table \ref{tab:puzzle} and Figures \ref{fig:results}(a) and \ref{fig:results}(b) show the results.
+No read was wrong for either pattern or either decoder: $0$ of $21{,}600$ in each of the four cases (Wilson interval $0.00\%$ to $0.02\%$).
+This agrees with prediction 3.
+It also means that the rendered puzzle does not separate the strong-form pattern from the control.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+ & & \multicolumn{3}{c}{Without finger} & \multicolumn{3}{c}{With finger} \\
+Pattern & Decoder & Correct & Rejected & Wrong & Correct & Rejected & Wrong \\
+\midrule
+Strong-form & single-window & $10{,}787$ & $13$ & $0$ & $7{,}629$ & $3{,}171$ & $0$ \\
+Strong-form & multi-window & $10{,}784$ & $16$ & $0$ & $7{,}623$ & $3{,}177$ & $0$ \\
+Control & single-window & $10{,}743$ & $57$ & $0$ & $7{,}618$ & $3{,}182$ & $0$ \\
+Control & multi-window & $10{,}743$ & $57$ & $0$ & $7{,}610$ & $3{,}190$ & $0$ \\
+\bottomrule
+\end{tabular}
+\caption{Results for the rendered puzzle.
+Each entry is a number of reads out of $10{,}800$, summed over the $36$ conditions without a simulated finger or the $36$ conditions with one.}
+\label{tab:puzzle}
+\end{table}
+
+Among the $21{,}600$ reads of the strong-form pattern, $21{,}436$ had at most one misread cell, counted over all visible cells of the piece, and none of them was wrong for either decoder.
+This agrees with prediction 1, but it is a weak test of it.
+At most $6$ of these reads contained a misread cell at all, so the result mainly shows that the vision stage reads the cells correctly.
+The rejection of single misread cells is tested by the dense tori below, and by a direct check of the decoder: each of the $326{,}400$ ways to change one cell of a turned window of $G$ is rejected by the single-window decoder.
+
+The cost of having no wrong reads is rejected reads.
+Without a finger across the piece, the single-window decoder read $10{,}787$ of $10{,}800$ strong-form pieces correctly ($99.88\%$, interval $99.79\%$ to $99.93\%$).
+With a finger across the piece it read $7{,}629$ of $10{,}800$ correctly ($70.64\%$, interval $69.77\%$ to $71.49\%$), and all other reads were rejected.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{graphics/fig_results.pdf}
+\caption{Results of the simulated experiments, with $95\%$ Wilson score intervals.
+(a) and (b) The proportion of correct reads of the rendered puzzle at each image scale, without and with a simulated finger, summed over the levels of blur and noise ($1{,}800$ reads per point).
+No read was wrong, so all other reads were rejected.
+(c) The proportion of wrong reads of the dense tori by the single-window decoder ($300$ reads per point), with exactly one changed cell and with each cell changed with probability $q$.}
+\label{fig:results}
+\end{figure}
+
+\subsection{Results for the Dense Tori}
+\label{sec:experiments_dense}
+
+With exactly one changed cell, the single-window decoder reported a wrong position or rotation for $67$ of $300$ reads of the control torus ($22.33\%$, interval $17.99\%$ to $27.38\%$) and for $0$ of $300$ reads of the strong-form torus (interval $0.00\%$ to $1.26\%$).
+All $300$ reads of the strong-form torus were rejected.
+This case is small enough to enumerate.
+There are $36 \cdot 4 \cdot 9 = 1{,}296$ ways to choose a position, a rotation and a cell, and the decoder is wrong for exactly $296$ of them on the control torus ($22.84\%$) and for none of them on the strong-form torus.
+This agrees with prediction 1 and with the first half of prediction 2.
+
+Table \ref{tab:dense} and Figure \ref{fig:results}(c) show the results with random changes.
+The numbers of correct reads are equal for the two tori, because a read is correct exactly when no cell is changed and the two tori receive the same random draws.
+Among the reads with at most one changed cell, none of $1{,}244$ was wrong on the strong-form torus (interval $0.00\%$ to $0.31\%$), and $98$ of $1{,}244$ were wrong on the control torus ($7.88\%$, interval $6.51\%$ to $9.51\%$).
+The strong form does not protect against two or more changed cells: $90$ of the $1{,}500$ reads of the strong-form torus were wrong, and each of them had at least two changed cells.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Probability $q$ of changing a cell & $0.01$ & $0.02$ & $0.05$ & $0.1$ & $0.2$ \\
+\midrule
+Correct reads, both tori & $273$ & $247$ & $182$ & $113$ & $43$ \\
+Wrong reads, strong-form torus & $2$ & $0$ & $10$ & $27$ & $51$ \\
+Wrong reads, control torus & $6$ & $13$ & $31$ & $51$ & $67$ \\
+\bottomrule
+\end{tabular}
+\caption{Results for the dense tori with random changes.
+Each entry is a number of reads out of $300$ by the single-window decoder.
+The remaining reads were rejected.}
+\label{tab:dense}
+\end{table}
+
+\subsection{An Earlier Simulation on Complete Tori}
+\label{sec:experiments_camera}
+
+Before the jigsaw puzzle was designed, we simulated a camera that reads one window of a complete torus.
+A read chooses a position and a quarter turn uniformly at random.
+The simulated camera samples the centres of the $u$-by-$u$ cells with an angle error (standard deviation $1^\circ$) and an offset error ($0.05$ cells), blurs the image, adds Gaussian noise with standard deviation $\sigma$ on a scale where black is $0$ and white is $1$, and compares each sample with $0.5$.
+The single-window decoder is then applied.
+We ran $20{,}000$ reads at each of eight noise levels from $\sigma = 0$ to $\sigma = 0.40$ for seven tori.
+The reads of all tori were drawn from the same random seed, so two tori of the same size see the same positions, rotations and noise.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Torus & Density & \multicolumn{3}{c}{Reads at $\sigma = 0.3$ (\%)} & One wrong cell: \\
+ & & Correct & Rejected & Wrong & decoded wrongly \\
+\midrule
+$3$-by-$3$, strong-form, $6$-by-$6$ & $0.28$ & $63.9$ & $33.5$ & $2.6$ & $0$ of $25{,}655$ \\
+$3$-by-$3$, 4-orientable, $6$-by-$6$ & $0.28$ & $64.2$ & $27.3$ & $8.5$ & $5{,}885$ of $25{,}669$ \\
+$3$-by-$3$, 4-orientable, $9$-by-$9$ & $0.63$ & $64.0$ & $12.8$ & $23.3$ & $16{,}255$ of $25{,}404$ \\
+\addlinespace
+$5$-by-$5$, XOR family, $6$-by-$6$ & $4.3 \cdot 10^{-6}$ & $30.3$ & $69.7$ & $0$ & $0$ of $26{,}032$ \\
+$5$-by-$5$, interleave, $14$-by-$20$ & $3.3 \cdot 10^{-5}$ & $29.9$ & $69.8$ & $0.29$ & $0$ of $26{,}100$ \\
+$5$-by-$5$, strong-form, $256$-by-$256$ & $0.0078$ & $29.5$ & $70.2$ & $0.29$ & $0$ of $26{,}014$ \\
+$5$-by-$5$, 4-orientable, $256$-by-$256$ & $0.0078$ & $29.5$ & $70.0$ & $0.51$ & $193$ of $26{,}043$ \\
+\bottomrule
+\end{tabular}
+\caption{The earlier simulation on complete tori, with $20{,}000$ reads for each torus and noise level.
+The density is the fraction of all binary $u$-by-$u$ arrays that are turned windows of the torus.
+The last column counts, over all noise levels, the reads with exactly one wrong cell that were decoded to a wrong position or rotation.}
+\label{tab:camera}
+\end{table}
+
+Table \ref{tab:camera} shows the results.
+None of the $103{,}801$ reads with exactly one wrong cell from a strong-form torus was decoded wrongly, as Definition \ref{def:strong} requires.
+For the two $6$-by-$6$ tori with $3$-by-$3$ windows at $\sigma = 0.3$, the strong form reduced the proportion of wrong reads from $8.5\%$ (interval $8.1\%$ to $8.9\%$) to $2.6\%$ (interval $2.4\%$ to $2.9\%$), while the proportion of correct reads remained at $64\%$.
+The difference became rejected reads.
+The strong form does not add correct reads.
+It replaces wrong answers with rejections.
+On reads with two or more wrong cells the strong-form torus was worse: it was wrong on $3{,}636$ of $9{,}502$ such reads ($38.3\%$), and the control torus was wrong on $2{,}690$ of $9{,}408$ ($28.6\%$).
+For the two $256$-by-$256$ tori the density is low, and the proportion of wrong reads at $\sigma = 0.3$ decreased only from $0.51\%$ to $0.29\%$.
+Over all noise levels, the strong form removed the $193$ wrong reads with one wrong cell and had $10$ more wrong reads with several wrong cells ($299$ against $289$), a net difference of $183$.
+The density has a larger effect than the distance: the $9$-by-$9$ torus was wrong on $23.3\%$ of its reads.
+A guaranteed distance is therefore most useful when the windows are dense, which is also where it reduces the size of the torus the most (Section \ref{sec:constructions_search}).
+
+\subsection{The Robot Experiment}
+\label{sec:experiments_robot}
+
+The robot experiment had not been run when this paper was submitted, so prediction 4 has not been tested and we report no measurements with printed pieces.
+The puzzle has been printed and cut, and the reading system has been tested on rendered frames and on the computer inside the robot (Section \ref{sec:jigsaw_system}).
+In an informal trial with the camera of the robot and printed pieces, $290$ frames were captured and none of them was accepted: $204$ were rejected because no window was found in the table, and in $86$ no grid was found.
+The piece and its distance from the camera were not recorded.
+At a distance of about $30$\,cm a cell covers about $8$ pixels, which is the smallest scale in the rendered experiment, so the reading distance must be chosen before the experiment is run.
+No wrong read occurred in this trial.
+
+\subsection{Summary of the Predictions}
+\label{sec:experiments_summary}
+
+Prediction 1 agrees with the data in every case that was tested: no read of a strong-form pattern with at most one misread cell was wrong.
+The first half of prediction 2 agrees with the data ($67$ of $300$ against $0$ of $300$), and its second half was not tested.
+Prediction 3 agrees with the data, with no wrong read among $86{,}400$ decoded reads of the rendered puzzle.
+Prediction 4 has not been tested.
+
+These results give the following answer to Question \ref{quest:reader}.
+A strong-form pattern reduces the number of incorrect positions when the windows are dense and the reader relies on a single window.
+For the sparse pattern of the jigsaw puzzle we measured no difference, because neither pattern produced a wrong read.
+
+\subsection{Threats to Validity}
+\label{sec:experiments_threats}
+
+The unit of analysis is one simulated read.
+The intervals treat reads as independent trials, which holds for the random draws of the simulation, but they do not cover the variation between printed pieces, printers, cameras or rooms.
+Each simulated experiment uses one random seed.
+Rendered images may be easier to read than camera frames, and the informal trial with the robot suggests that they are.
+The rendered experiment does not vary the alignment of the two printed sides, and it uses one level of perspective distortion.
+The number of misread cells of a read is counted over all visible cells of the piece and not over the window that the single-window decoder uses.
+The planned robot experiment uses one robot, one printed puzzle and one room, and the pieces are positioned by hand.
+
+
+\section{Final Remarks}
+\label{sec:final}
+
+\subsection{Summary}
+\label{sec:final_summary}
+
+In this paper we asked how large a binary torus can be if its windows must be distinguishable under quarter turns and must also allow a single misread cell to be detected.
+We proved an upper bound that is half of the bound for 4-orientable tori when the window size is odd.
+We determined the exact maximum of $36$ cells for $3$-by-$3$ windows, and we constructed a torus with $65{,}536$ cells for $5$-by-$5$ windows.
+For $3$-by-$3$ windows the cost of error detection is larger than the counting bounds predict, and the comparison with open patches indicates that the additional cost is caused by periodicity.
+We also built a self-locating jigsaw puzzle with $35$ pieces from the $256$-by-$256$ torus, together with a system that reads a piece with a camera.
+In simulation, the strong form removed the wrong positions that a single misread cell causes when the windows are dense, and it made no measurable difference for the sparse pattern of the puzzle.
+
+There are several potential criticisms of this work.
+\begin{itemize}
+  \item Theorems \ref{thm:exact3}, \ref{thm:exist5}, \ref{thm:xor} and \ref{thm:interleave_max} are computational results. The unsatisfiable cases of Theorem \ref{thm:exact3} were confirmed by two programs but not by proof certificates.
+  \item For $4$-by-$4$ and $5$-by-$5$ windows the lower and upper bounds are far apart, so Question \ref{quest:size} remains open for these sizes.
+  \item The evidence that periodicity causes the additional loss is limited to $3$-by-$3$ windows.
+  \item The jigsaw puzzle does not by itself show a benefit of the strong form, because neither pattern produced a wrong read in the rendered experiment.
+  \item The experiment with the robot was not completed, so all of the experimental results are simulated.
+  \item The multi-window decoder was not run on the dense tori, so the second half of prediction 2 is untested.
+\end{itemize}
+
+\subsection{Additional Results}
+\label{sec:final_additional}
+
+The local search also found a 4-orientable binary torus of size $1152$-by-$1152$ with $5$-by-$5$ windows.
+Cutting this torus open gives a 4-orientable open patch of size $1156$-by-$1156$.
+For comparison, the largest 4-orientable binary marker field with square $5$-by-$5$ windows that we found in the literature is the $123$-by-$123$ field of HydraMarker \cite{zhu2022hydramarker}, which was generated together with preset locator patterns.
+
+The single-window decoder is a table lookup.
+With a sorted table of all turned windows, it performs between $3.9$ and $16.8$ million lookups per second on one core of a laptop, depending on the torus (the median of five runs of $200{,}000$ lookups each).
+Decoding is therefore not the slowest step of a camera reader such as Dothraki, which runs at $14$ frames per second \cite{schusselbauer2021dothraki}.
+
+\subsection{Additional Research}
+\label{sec:final_research}
+
+The jigsaw puzzle can be extended in several directions.
+A puzzle with $500$ pieces of $10$-by-$10$ cells requires $50{,}000$ cells, and a patch of $200$-by-$250$ cells fits within the $256$-by-$256$ torus.
+The pattern could be searched for directly as an open patch, since open patches for $3$-by-$3$ windows contain more turned windows than tori.
+A pattern with distance $3$ would allow a single misread cell to be corrected.
+The robot experiment of Section \ref{sec:experiments_robot} should be completed, and the multi-window decoder should be run on dense patterns.
+The decoder of the checkerboard interleave could be implemented and compared with the table lookup.
+
+\subsection{Open Problems}
+\label{sec:final_open}
+
+The following open problems are related to the work in this paper.
+\begin{enumerate}
+\item What is the maximum number of cells in a 4-orientable binary torus with $3$-by-$3$ windows? It is between $85$ and $120$.
+\item What is the maximum number of cells in a strong-form binary torus with $4$-by-$4$ windows? It is between $441$ and $8{,}192$.
+\item What is the maximum number of cells in a strong-form binary torus with $5$-by-$5$ windows? It is between $65{,}536$ and $4{,}193{,}280$.
+\item Is there a strong-form torus that attains the bound in Theorem \ref{thm:bound} for some $u \geq 4$?
+\item Must the largest strong-form tori have windows of the same parity?
+\item What is the maximum size of a strong-form open patch for each window size?
+\item What is the maximum number of cells in a checkerboard interleave that is strong-form, without the restriction to admissible labels? It is between $308$ and $512$.
+\item Is there a direct construction of large strong-form tori that does not rely on search?
+\end{enumerate}
+
+\subparagraph*{Acknowledgements.}
+The jigsaw puzzle application was suggested by Dr Aaron Williams.
+
+\subparagraph*{Use of AI tools.}
+Anthropic's Claude models were used to write and test the programs behind the computational results and the jigsaw reading system, to write the scripts that draw the figures, to check the references, and to help draft and revise the text of this paper.
+No figure in this paper is a generated image: every figure is drawn by a program from the data or the patterns that it shows.
+The author is responsible for the content of the paper, including any errors.
+
+
+
+\bibliography{refs.bib}
+\bibliographystyle{plain}
+
+\appendix
+
+% \input{Assignment1.tex}
+% \input{Assignment2.tex}
+% \input{Assignment3.tex}
+% \input{Assignment4.tex}
+
+\section{Programs}
+\label{sec:programs}
+
+The Python package \texttt{otorus} contains the programs for the results in Sections \ref{sec:bounds} to \ref{sec:constructions}.
+It includes the SAT encodings, the exhaustive search, the local search and a verifier for stored tori.
+The Python package \texttt{jigsaw} contains the decoders, the renderer and the vision stage of Section \ref{sec:jigsaw}, and the scripts for the experiments of Section \ref{sec:experiments}.
+
+\subsection{Software and Parameters}
+\label{sec:programs_parameters}
+
+\subparagraph*{Software.}
+The computational results of Sections \ref{sec:bounds} to \ref{sec:constructions} were obtained with Python 3.13, NumPy 2.5, Numba 0.68 and PySAT 1.9 (with CaDiCaL 1.5.3 and Glucose 4) in a cloud workspace, and with Python 3.10 on the author's laptop.
+The jigsaw programs use Python 3.12 and 3.13, NumPy and OpenCV 5.
+
+\subparagraph*{SAT solving.}
+The solver runs in rounds of $50{,}000$ conflicts and checks the time between rounds.
+The limits were $25$ minutes for each of the two sizes with $120$ cells in the comparison with 4-orientable tori, $40$ to $50$ seconds for each of the other sizes with $84$ to $116$ cells, and $300$ seconds for each size of the checkerboard interleave.
+No strong-form size with $3$-by-$3$ windows needed more than $398$ seconds.
+
+\subparagraph*{Exhaustive search.}
+The first cell is fixed to $0$.
+For a torus with $C > R$ the search runs on the transposed size.
+An open strip is searched with its open side as the row index, and an open patch is searched row by row.
+The search for a $9$-by-$9$ open patch was stopped without a result after $3 \cdot 10^8$ nodes.
+
+\subparagraph*{Local search.}
+The temperature is $0.5$ in every run.
+For $4$-by-$4$ windows the runs use $3$ million moves, seeds $0$ to $4$, and the sizes $48$, $56$, $64$, $72$ and $80$ (4-orientable) and $18$, $20$, $21$ and $22$ (strong-form).
+For $5$-by-$5$ windows the runs use $30$ million moves and the sizes $1024$, $1152$ and $1280$ with seed $0$ (4-orientable), and $256$ and $272$ with seeds $0$ and $1$ and $288$ with seed $0$ (strong-form).
+
+\subparagraph*{Simulated experiments.}
+The rendered puzzle and the dense tori use seed $1$.
+The earlier simulation on complete tori uses seed $12345$, a blur of $0.10$ cells and the noise levels $\sigma \in \{0, 0.10, 0.15, 0.20, 0.25, 0.30, 0.35, 0.40\}$.
+
+\subsection{The Decoders}
+\label{sec:programs_decoders}
+
+The following listing contains the two decoders of Section \ref{sec:jigsaw_decoders} as they are implemented in the package \texttt{jigsaw}.
+The function \texttt{decode\_grid} is the multi-window decoder.
+
+\begin{minted}[fontsize=\scriptsize,breaklines]{python}
+def decode_single(window: np.ndarray, table: Table) -> Position | Reject:
+    window = np.asarray(window, np.uint8)
+    hits = []
+    for k in range(4):
+        pos = table.get(np.rot90(window, -k).tobytes())
+        if pos is not None:
+            hits.append(Position(pos[0], pos[1], k))
+    if not hits:
+        return Reject("no_match")
+    return hits[0] if len(hits) == 1 else Reject("ambiguous")
+
+
+def rot_affine(k: int, n: int) -> tuple[np.ndarray, np.ndarray]:
+    """For seen = np.rot90(printed, k) of an n x n block: printed index = M @ seen index + c."""
+    k %= 4
+    M = {0: [[1, 0], [0, 1]], 1: [[0, 1], [-1, 0]], 2: [[-1, 0], [0, -1]], 3: [[0, -1], [1, 0]]}[k]
+    c = {0: (0, 0), 1: (0, n - 1), 2: (n - 1, n - 1), 3: (n - 1, 0)}[k]
+    return np.array(M), np.array(c)
+
+
+def placement(y0: int, x0: int, pos: Position, u: int) -> tuple[int, int, int]:
+    """(turn, ti, tj): G index of seen cell (y, x) is M_turn @ (y, x) + (ti, tj)."""
+    M, c = rot_affine(pos.turn, u)
+    t = np.array([pos.i, pos.j]) - M @ np.array([y0, x0]) + c
+    return pos.turn, int(t[0]), int(t[1])
+
+
+def decode_grid(cells: np.ndarray, mask: np.ndarray, table: Table, u: int = T.U,
+                min_agree: int = 2, max_disagree: int = 3) -> Read | Reject:
+    cells = np.asarray(cells, np.uint8)
+    mask = np.asarray(mask, bool)
+    h, w = cells.shape
+    starts = [(y, x) for y in range(h - u + 1) for x in range(w - u + 1) if mask[y:y + u, x:x + u].all()]
+    if not starts:
+        return Reject("no_window")
+    votes = Counter()
+    for y, x in starts:
+        d = decode_single(cells[y:y + u, x:x + u], table)
+        if isinstance(d, Position):
+            votes[placement(y, x, d, u)] += 1
+    if not votes:
+        return Reject("no_match")
+    if len(votes) > 1:
+        return Reject("inconsistent")
+    (turn, ti, tj), n = votes.most_common(1)[0]
+    if n < min(min_agree, len(starts)):
+        return Reject("no_match")
+    M, _ = rot_affine(turn, u)
+    ys, xs = np.nonzero(mask)
+    g = (M @ np.vstack([ys, xs])).T + (ti, tj)
+    R, C = table.shape
+    inside = (g[:, 0] >= 0) & (g[:, 0] < R) & (g[:, 1] >= 0) & (g[:, 1] < C)
+    if not inside.all():
+        return Reject("off_puzzle")
+    G = table.pattern                                  # whole-piece consistency check
+    if int((G[g[:, 0], g[:, 1]] != cells[ys, xs]).sum()) > max_disagree:
+        return Reject("inconsistent")
+    front = np.array([g_to_front(a, b) for a, b in g], float) + 0.5
+    ci, cj = front.mean(axis=0)
+    row, col = int(np.floor(ci / T.PIECE_CELLS)), int(np.floor(cj / T.PIECE_CELLS))
+    if not (0 <= row < T.PUZZLE_ROWS and 0 <= col < T.PUZZLE_COLS):
+        return Reject("off_puzzle")
+    return Read(row, col, turn)
+\end{minted}
+
+\end{document}

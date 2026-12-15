@@ -1,14 +1,16 @@
 # CONTRACTS.md: frozen interfaces (v2, 23 Nov 2026)
 
-v2 replaces the framed square pieces of v1 with the printed jigsaw: 35 real jigsaw pieces (5 columns x 7 rows) cut from one sheet, picture on the front, one continuous strong-form grid on the back, no frames. S0 and S1 have been built to this version and their tests pass (see `handoff/HANDOFF_S0.md` and `HANDOFF_S1.md`). Everything below exists in code unless marked "to build".
+v2 replaces the framed square pieces of v1 with the printed jigsaw: 35 real jigsaw pieces (5 columns x 7 rows) cut from one sheet, picture on the front, one continuous strong-form grid on the back, no frames. S0 and S1 have been built to this version and their tests pass. Everything below exists in code unless marked "to build" (as of 23 Nov).
 
-After this point these interfaces change only through `handoff/CONTRACT_CHANGE_<ID>.md`.
+After this point these interfaces change only together with an entry in `docs/jigsaw/DECISIONS.md` (`docs/DESIGN_RULES.md` rule 1).
+
+The labels S0 to S8 and P0 to P4 name the stages of the build in which each module was written.
 
 ## 1. Repository layout and ownership
 
 ```
 COMP_5112_Research_Paper/
-  CLAUDE.md                         S0
+  docs/DESIGN_RULES.md              the design rules
   pyproject.toml                    S0 (others add dependencies only in their own optional group)
   .github/workflows/ci.yml          S0
   data/patterns/                    S0   four pattern files and SHA256SUMS
@@ -27,7 +29,7 @@ COMP_5112_Research_Paper/
     viewer/                         S7   to build: server.py events.py static/
   viewer-ui/                        S7   to build: React 19 + TypeScript + Vite + three
   scripts/probes/                   S3   p1_status.py p2_camera.py p3_live_read.py p4_nod.py (written)
-  scripts/                          make_print.py make_picture.py; each workstream adds only its own
+  scripts/                          make_print.py make_picture.py and experiment scripts
   tests/                            one file per module, owned with the module
   results/                          written by scripts, never by hand
   docs/jigsaw/                      these documents
@@ -191,7 +193,7 @@ Checksums are in `data/patterns/SHA256SUMS`; `tests/test_patch.py` checks the di
 
 ## v3 additions (polish, 25 Nov)
 
-Copied from `polish/CONTRACT_CHANGE_P.md` by P1 Task 8. Every item adds something; nothing in sections 1 to 7 above changes.
+Added in the P1 part of the build (the change request is in the git history: `git show 6e4f5e1:docs/jigsaw/polish/CONTRACT_CHANGE_P.md`). Every item adds something; nothing in sections 1 to 7 above changes.
 
 ### 1. Viewer events (CONTRACTS section 5)
 
@@ -317,7 +319,7 @@ class ReachyRobot(HeadGestures):
     def __init__(self, mini, head_pose, clock=time.monotonic, sleep=time.sleep, owns_mini: bool = True) -> None
 ```
 
-`close()` calls `mini.__exit__` only when `owns_mini` is true. CLAUDE.md rule 6 still holds: `goto_target` and `push_audio_sample` are called only in this module.
+`close()` calls `mini.__exit__` only when `owns_mini` is true. docs/DESIGN_RULES.md rule 6 still holds: `goto_target` and `push_audio_sample` are called only in this module.
 
 ### 6. Packaging
 

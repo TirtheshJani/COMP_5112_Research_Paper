@@ -1,0 +1,10 @@
+[project]
+name = "otorus"
+version = "0.1.0"
+description = "Orientable binary tori: windows, orientability, window distance, bounds, search"
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.26"]
+[project.optional-dependencies]
+dev = ["pytest>=8", "python-sat>=1.8"]
+[tool.pytest.ini_options]
+testpaths = ["tests"]

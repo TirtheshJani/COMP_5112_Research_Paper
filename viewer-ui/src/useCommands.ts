@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
-// Commands the page can send (CONTRACT_CHANGE_P section 3, POST /command). There is no stop.
+// Commands the page can send (CONTRACTS v3 additions section 3, POST /command). There is no stop.
 export type Command = "ask" | "again" | "next" | "reset";
 
 export const KEYMAP = { w: "ask", a: "again", n: "next", r: "reset" } as const;

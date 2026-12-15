@@ -4,7 +4,7 @@ the audio, and how long after a gesture do the frames settle? MOVES THE ROBOT AN
     python scripts/probes/p5_motion_media.py [--host reachy-mini.local] --move
 
 Nothing moves and nothing plays without --move. The robot is driven only through ReachyRobot from
-jigsaw.robot.reachy: nod() and shake() for motion, play() for sound (CLAUDE.md rule 6).
+jigsaw.robot.reachy: nod() and shake() for motion, play() for sound (docs/DESIGN_RULES.md rule 6).
 
 A thread reads robot.frames() (new frames only) through three phases:
   1. still   STILL_S seconds with the head still and no sound: the baseline frame rate, largest gap between

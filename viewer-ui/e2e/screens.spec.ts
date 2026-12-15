@@ -4,12 +4,12 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { POLISH, type Replay, ROOT, startReplay } from "./replay";
 
-// Four screenshots of the page for the slides (P2 spec, Done when). They change on every run (timing), so they
-// are written only when asked for: SCREENS=1 npx playwright test e2e/screens.spec.ts
-const OUT = join(ROOT, "docs", "jigsaw", "polish", "screens");
+// Four screenshots of the page for the slides. They change on every run (timing), so they are written only
+// when asked for: SCREENS=1 npx playwright test e2e/screens.spec.ts. They go to test-results/ (git-ignored).
+const OUT = join(ROOT, "viewer-ui", "test-results", "screens");
 const PORT = 8773;
 
-test.skip(!process.env.SCREENS, "set SCREENS=1 to rewrite docs/jigsaw/polish/screens");
+test.skip(!process.env.SCREENS, "set SCREENS=1 to write viewer-ui/test-results/screens");
 test.use({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 2 });
 test.describe.configure({ timeout: 60_000 });
 

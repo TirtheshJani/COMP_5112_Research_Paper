@@ -1,0 +1,1 @@
+5x5 s=4 d=1 1280x1280 seed=0: E=660 flips=30000000 662.2s mindist=

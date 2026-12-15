@@ -1,0 +1,16 @@
+4x4 s=4 d=2 18x18 seed=0: E=0 flips=604 0.8s mindist=2
+4x4 s=4 d=2 18x18 seed=1: E=0 flips=100008 0.4s mindist=2
+4x4 s=4 d=2 18x18 seed=2: E=0 flips=300338 1.6s mindist=2
+4x4 s=4 d=2 18x18 seed=3: E=0 flips=150169 0.7s mindist=2
+4x4 s=4 d=2 18x18 seed=4: E=0 flips=56953 0.2s mindist=2
+4x4 s=4 d=2 20x20 seed=2: E=0 flips=317523 1.7s mindist=2
+4x4 s=4 d=2 20x20 seed=3: E=2 flips=3000000 12.7s mindist=
+4x4 s=4 d=2 20x20 seed=4: E=2 flips=3000000 12.6s mindist=
+4x4 s=4 d=2 21x21 seed=0: E=0 flips=401608 2.1s mindist=2
+4x4 s=4 d=2 21x21 seed=1: E=12 flips=3000000 13.1s mindist=
+4x4 s=4 d=2 21x21 seed=2: E=2 flips=3000000 12.9s mindist=
+4x4 s=4 d=2 21x21 seed=3: E=6 flips=3000000 12.5s mindist=
+4x4 s=4 d=2 21x21 seed=4: E=2 flips=3000000 13.4s mindist=
+4x4 s=4 d=2 22x22 seed=2: E=16 flips=3000000 14.6s mindist=
+4x4 s=4 d=2 22x22 seed=3: E=16 flips=3000000 14.2s mindist=
+4x4 s=4 d=2 22x22 seed=4: E=8 flips=3000000 14.0s mindist=

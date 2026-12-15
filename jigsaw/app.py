@@ -1,7 +1,7 @@
 """Live loop for the demo (S6 A2 to A6): frame, PieceReader, Stable, then events, speech and a gesture.
 
 One loop in the caller's thread. The robot is reached only through the FrameSource, Gestures and AudioOut
-interfaces (CLAUDE.md rule 6); speech is synthesized with jigsaw.voice.tts, which imports Piper lazily.
+interfaces (docs/DESIGN_RULES.md rule 6); speech is synthesized with jigsaw.voice.tts, which imports Piper lazily.
 
 Frames are dropped, not read, while audio is playing, and until SETTLE_S after the robot has finished
 speaking and moving (A4); speech and gestures block, so a frame that arrives in that time carries an
@@ -25,7 +25,7 @@ from jigsaw.voice.phrases import TURN_ROTATE_DEG, phrase_read, phrase_reject
 log = logging.getLogger(__name__)
 
 SETTLE_S = 0.5  # UNVERIFIED: placeholder until scripts/probes/p5_motion_media.py writes settling_time_s
-#                 to results/probes/motion_media.md (docs/jigsaw/handoff/DECISIONS.md entry 8)
+#                 to results/probes/motion_media.md (docs/jigsaw/DECISIONS.md entry 8)
 
 
 def grid_corners(grid: GridRead) -> list[list[float]]:
@@ -36,7 +36,7 @@ def grid_corners(grid: GridRead) -> list[list[float]]:
 
 
 def frame_event(frame: Frame, d: Decision, grid: GridRead | None) -> dict:
-    """CONTRACTS section 5 frame event, plus "cells": [rows, cols] of the read grid or None (CONTRACT_CHANGE_P)."""
+    """CONTRACTS section 5 frame event, plus "cells": [rows, cols] of the read grid or None (CONTRACTS v3 additions)."""
     corners = rvec = tvec = cells = None
     if grid is not None:
         corners = grid_corners(grid)

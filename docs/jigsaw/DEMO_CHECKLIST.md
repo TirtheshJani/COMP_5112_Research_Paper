@@ -34,7 +34,7 @@ Hold each piece at `<dist>`, grid to the robot, picture toward you, as on Friday
 | 4 | Row 6, column 2 | upright, thumb flat across the middle of the grid | after about 15 unread frames, a shake and "Move your fingers to the edge of the piece." or "I cannot read that one. Show me again." Lift the thumb: "Row 6, column 2. It is the right way up." |
 | 5 | Row 7, column 4 | turned a quarter turn counter-clockwise | "Row 7, column 4. Turn it a quarter turn to the right." |
 
-A thumb over a single cell is often still read: with a finger in the simulation, 7629 of 10800 reads were still correct. Cover the middle of the grid. A correct read with the thumb on is not a failure. A wrong row, column or turn is a finding: note the piece and turn, change nothing during the demo, and report it afterwards (CLAUDE.md rule 5).
+A thumb over a single cell is often still read: with a finger in the simulation, 7629 of 10800 reads were still correct. Cover the middle of the grid. A correct read with the thumb on is not a failure. A wrong row, column or turn is a finding: note the piece and turn, change nothing during the demo, and report it afterwards (docs/DESIGN_RULES.md rule 5).
 
 ## Fallbacks
 
@@ -47,4 +47,4 @@ A thumb over a single cell is often still read: with a finger in the simulation,
 
 1. Wait for the last nod or shake to finish (every gesture ends at neutral, `jigsaw/robot/reachy.py:38-40`), then say "stop" or press Ctrl+C.
 2. If the terminal printed "... head left at ...", run `uv run python scripts/probes/p4_nod.py --host <IP> --move`: one nod and then one shake, each ending at neutral, then it prints "done: nod and shake" (`scripts/probes/p4_nod.py:28-30`). Expect the shake; it is part of the probe, not a give-up. So far seen only on the simulator; Friday step 1c checks it on the robot.
-3. Power the robot off. Never call `goto_sleep()` (CLAUDE.md rule 7).
+3. Power the robot off. Never call `goto_sleep()` (docs/DESIGN_RULES.md rule 7).
