@@ -78,7 +78,7 @@ To run the simulations directly: `scripts/run_sim_puzzle.py` (rendered puzzle) a
 
 This is the disclosure statement in the paper (Section 9):
 
-> Anthropic's Claude models (Claude Opus 5.5 and Claude Sonnet 5.5) were used to write and test the programs behind the computational results and the jigsaw reading system, to write the scripts that draw the figures, to check the references, and to help draft and revise the text of this paper. No figure in this paper is a generated image: every figure is drawn by a program from the data or the patterns that it shows. The author is responsible for the content of the paper, including any errors.
+> Anthropic's Claude models (Claude Opus 5.5 and Claude Sonnet 5.5) with the Claude Code Harness were used to write and test the programs behind the computational results and the jigsaw reading system with the robot. No figure in this paper is a generated image: every figure is drawn by a program from the data or the patterns that it shows. The author is responsible for the content of the paper, including any errors.
 
 ## Licence
 
