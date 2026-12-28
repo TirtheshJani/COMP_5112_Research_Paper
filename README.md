@@ -1,11 +1,27 @@
-# Orientable Binary Tori with Single-Error Detection and a Self-Locating Jigsaw Puzzle
+# A jigsaw puzzle that knows where each piece goes
 
-Code, data, and paper for a COMP 5112 (Research Methodology) project, Lakehead University, Fall 2026, by Tirthesh (TJ) Jani.
+Every piece of this puzzle carries a small patch of black and white cells on its back. The patch appears only once in the whole pattern, whichever way the piece is turned, so a camera can read one loose piece and say which row, column and turn it belongs to. A Reachy Mini robot does exactly that, and tells you out loud.
 
-A binary torus is 4-orientable when all of its square windows and their quarter turns are distinct (Burns and Mitchell, 1993). This project studies *strong-form* tori, in which all windows and their quarter turns pairwise differ in at least two cells, so a single misread cell is detected rather than returning a wrong position. The repository holds both parts of the project in one place:
+Write-up: https://tirtheshjani.com/projects/self-locating-jigsaw-debruijn-tori
 
-1. **Theory and search (`theory/otorus/`, `theory/results/`):** upper bounds, SAT encoding, independent exhaustive search for 3-by-3 windows (exact maximum 36 cells), the XOR family, local search up to a 256-by-256 strong-form torus for 5-by-5 windows, and stored witness verification.
-2. **Jigsaw application and Reachy Mini robot solver (`jigsaw/`, `apps/reachy_jigsaw/`, `viewer-ui/`, `scripts/`):** decoders, vision pipeline, synthetic renderer, simulation experiments, browser 3D viewer, and the Reachy Mini Wireless robot solver that reads the back of a 35-piece laser-cut jigsaw puzzle and announces each piece's row, column, and turn.
+**Status:** finished course project for COMP 5112 (Research Methodology), Lakehead University, Fall 2026, by Tirthesh (TJ) Jani.
+
+![Left: the black and white pattern on the back of the whole puzzle, with the cuts between the 35 pieces in red and one piece outlined in blue. Right: that piece enlarged to 10 by 10 cells, with one 5-by-5 window outlined in orange](paper/final/slides_png/fig_piece.png)
+
+*The back of the puzzle and one piece from it. Any 5-by-5 window on a piece is enough to place it.*
+
+## What came out
+
+- **On the real robot:** in a recorded session of 13 December 2026 (about 137 seconds), the robot read 11 different pieces of a 35-piece laser-cut puzzle, held at three orientations, with no wrong read. The other 24 pieces were not read in that session. Log: [`results/robot_live_2026-12-13/`](results/robot_live_2026-12-13/).
+- **In simulation:** when one cell was forced to be misread on the dense test patterns, an ordinary pattern gave a wrong position in 67 of 300 trials and the error-detecting pattern in 0 of 300. On the simulated puzzle, both patterns gave 0 wrong reads in 21,600 trials. Numbers: [`results/sim_summary.md`](results/sim_summary.md).
+- **In theory:** for 3-by-3 windows, the largest error-detecting pattern has exactly 36 cells, found by exhaustive search. For 5-by-5 windows the search reached a 256-by-256 pattern. Tables: [`theory/results/`](theory/results/).
+
+## The idea in technical terms
+
+A binary torus is 4-orientable when all of its square windows and their quarter turns are distinct (Burns and Mitchell, 1993). This project studies *strong-form* tori, in which all windows and their quarter turns pairwise differ in at least two cells, so a single misread cell is detected instead of returning a wrong position. The repository holds both parts of the project:
+
+1. **Theory and search (`theory/otorus/`, `theory/results/`):** upper bounds, SAT encoding, independent exhaustive search for 3-by-3 windows, the XOR family, local search up to 256 by 256 for 5-by-5 windows, and a checker for every stored pattern.
+2. **Jigsaw and robot (`jigsaw/`, `apps/reachy_jigsaw/`, `viewer-ui/`, `scripts/`):** decoders, vision pipeline, synthetic renderer, simulation experiments, a 3D viewer in the browser, and the Reachy Mini Wireless solver.
 
 ## The paper
 
@@ -45,13 +61,13 @@ uv run ruff check .
 uv run python scripts/reproduce_all.py
 ```
 
-`reproduce_all.py` clones the current commit, rebuilds the print PDF, runs the tests, reruns both simulations with the seed and sample size stored in the committed CSVs, and compares every regenerated CSV against `results/`. Pass `--skip-sims` for a quick partial run.
+`reproduce_all.py` clones the current commit, rebuilds the print PDF, runs the tests, reruns both simulations with the seed and sample size stored in the committed CSVs, and compares every regenerated CSV against `results/`. Pass `--skip-sims` for a quick partial run. A full run from a fresh clone has not been completed: the dense simulation matched, and the puzzle simulation stopped when the laptop ran low on memory. In a clean working copy the puzzle simulation gave the same results three times (`docs/jigsaw/VERIFICATION_REPORT.md`, Q1 and Q2).
 
 To run the simulations directly: `scripts/run_sim_puzzle.py` (rendered puzzle) and `scripts/run_sim_dense.py` (dense 6-by-6 tori) write `results/sim_puzzle.csv` and `results/sim_dense.csv`, and `scripts/make_figures.py` generates the figures and `results/sim_summary.md`. Both scripts require `--seed` and refuse a dirty tree unless `--allow-dirty` is passed.
 
-## Physical robot trials and live demo
+## Robot session and live demo
 
-- **Recorded live session:** `results/robot_live_2026-12-13/` logs a live session on the Reachy Mini Wireless (daemon 1.16.0) with the 35-piece Glowforge laser-cut puzzle held over a bright red matte backdrop: 405 processed frames, 140 grid-extracted frames, 40 accepted reads, and 12 spoken announcements across 11 distinct pieces (three orientations, advancing the placed board from 17 to 27 of 35 pieces) with 0 wrong reads. The scripted 1,400-frame capture scripts (`scripts/run_physical.py` and `scripts/decode_physical.py`) follow `docs/jigsaw/FRIDAY_RUNBOOK.md`.
+- **Recorded live session, in detail:** `results/robot_live_2026-12-13/` logs a live session on the Reachy Mini Wireless (daemon 1.16.0) with the 35-piece Glowforge laser-cut puzzle held over a bright red matte backdrop: 405 processed frames, 140 grid-extracted frames, 40 accepted reads, and 12 spoken announcements across 11 distinct pieces (three orientations, advancing the placed board from 17 to 27 of 35 pieces) with 0 wrong reads. The scripted 1,400-frame capture scripts (`scripts/run_physical.py` and `scripts/decode_physical.py`) follow `docs/jigsaw/FRIDAY_RUNBOOK.md`.
 - **Run the demo:** `Start Jigsaw Demo.cmd` (or `uv run jigsaw-demo`) connects to a Reachy Mini daemon at `reachy-mini.local` or `$JIGSAW_HOST`, and falls back to simulation otherwise. Use `--mode sim` for simulation or `--host <address>` for a specific robot IP. `Start Jigsaw Robot.cmd` and `Start Jigsaw Simulation.cmd` launch each mode directly.
 - The viewer opens at `http://127.0.0.1:8765`. Hardware mode also requires `uv sync --extra robot --extra voice`. Details on the Reachy Mini Wireless setup and SDK (pinned to 1.15.0) are in `docs/jigsaw/ROBOT_NOTES.md`.
 
